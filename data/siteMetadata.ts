@@ -20,19 +20,19 @@ export type SiteMetadata = {
 }
 
 const siteMetadata: SiteMetadata = {
-  title: 'mizorewww',
-  author: 'mizorewww',
-  headerTitle: 'mizorewww',
-  description: '喵喵喵？',
+  title: 'Omicron0314',
+  author: 'Omicron0314',
+  headerTitle: 'Omicron0314',
+  description: '𝐒𝐞𝐞𝐤𝐢𝐧𝐠 𝐦𝐞𝐚𝐧𝐢𝐧𝐠.',
   language: 'zh-CN',
   theme: 'dark', // system, dark or light
-  siteUrl: 'https://mizore.blog',
-  siteRepo: 'https://github.com/mizorewww/blog',
+  siteUrl: 'https://blog.omicron0314.com',
+  siteRepo: 'https://github.com/omicron0314/blog',
   socialBanner: '/static/images/twitter-card.png',
-  email: 'www@mizore.blog',
-  github: 'https://github.com/mizorewww',
-  x: 'https://x.com/mizorewww',
-  telegram: 'https://t.me/aac6fef',
+  email: 'www@omicron0314.com',
+  github: 'https://github.com/omicron0314',
+  x: 'https://x.com/@nagisakaoru0314',
+  telegram: '',
   analytics: {
     umami: {
       websiteId: process.env.NEXT_UMAMI_ID,
