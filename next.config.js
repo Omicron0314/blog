@@ -28,7 +28,19 @@ export default async function nextConfig(phase) {
 
   if (phase === PHASE_DEVELOPMENT_SERVER) {
     const { withContentlayer } = await import('next-contentlayer2')
-    return withContentlayer(config)
+    // Dev server has no Cloudflare `_redirects`, so mirror the production
+    // redirect behaviour to avoid hitting the root `not-found.tsx` (which has
+    // no root layout in this intentionally locale-scoped App Router setup).
+    return withContentlayer({
+      ...config,
+      redirects: async () => [
+        {
+          source: '/',
+          destination: '/zh/',
+          permanent: true,
+        },
+      ],
+    })
   }
 
   return config

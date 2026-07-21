@@ -32,7 +32,7 @@ const siteMetadata: SiteMetadata = {
   email: 'www@omicron0314.com',
   github: 'https://github.com/omicron0314',
   x: 'https://x.com/@nagisakaoru0314',
-  telegram: '',
+  telegram: 'https://t.me/omicron0314',
   analytics: {
     umami: {
       websiteId: process.env.NEXT_UMAMI_ID,

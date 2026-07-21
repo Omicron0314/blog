@@ -2,6 +2,8 @@
 import {
   ArrowRight,
   ArrowUp,
+  Bell,
+  Book,
   Braces,
   Calendar,
   ChevronDown,
@@ -20,6 +22,7 @@ import {
   Menu,
   MessageSquareText,
   Pencil,
+  Rocket,
   Rss,
   ScrollText,
   Search,
@@ -32,6 +35,8 @@ import {
 export const generatedLucideIcons: Record<string, LucideIcon> = {
   ArrowRight,
   ArrowUp,
+  Bell,
+  Book,
   Braces,
   Calendar,
   ChevronDown,
@@ -50,6 +55,7 @@ export const generatedLucideIcons: Record<string, LucideIcon> = {
   Menu,
   MessageSquareText,
   Pencil,
+  Rocket,
   Rss,
   ScrollText,
   Search,
