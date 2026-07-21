@@ -31,8 +31,11 @@ export default async function nextConfig(phase) {
     // Dev server has no Cloudflare `_redirects`, so mirror the production
     // redirect behaviour to avoid hitting the root `not-found.tsx` (which has
     // no root layout in this intentionally locale-scoped App Router setup).
+    // `output: 'export'` forbids `redirects`, so drop it for the dev server.
+    const devConfig = { ...config }
+    delete devConfig.output
     return withContentlayer({
-      ...config,
+      ...devConfig,
       redirects: async () => [
         {
           source: '/',

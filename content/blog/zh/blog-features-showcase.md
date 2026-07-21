@@ -9,6 +9,9 @@ translationKey: blog-features-showcase
 authors: ['default']
 ---
 
+非常感谢[@mizorewww](https://x.com/mizorewww)提供的模板。
+同时他也在我学习的路上提供了其他的许多帮助，再次致谢。
+
 这篇文章既是写作手册,也是一份"能跑的示例":文中的每一段都对应博客支持的一种写作功能。你可以直接照抄语法,把它当成模板。
 
 ## 文本与排版
