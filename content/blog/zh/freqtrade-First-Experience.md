@@ -5,6 +5,7 @@ summary:
 categories: ['交易']
 tags: []
 language: zh
+image: /static/images/AWS.png
 translationKey: freqtrade-First-Experience
 authors: ['default']
 ---
