@@ -3,7 +3,7 @@ title: 'freqtrade初体验'
 date: 2026-07-23
 summary: 
 categories: ['交易']
-tags: []
+tags: ['Freqtrade', 'Docker', 'AWS']
 language: zh
 image: /static/images/AWS.png
 translationKey: freqtrade-First-Experience
