@@ -10,8 +10,8 @@ import {
 
 const now = 1_800_000
 const baseMarker: ArticleReturnMarker = {
-  sourceUrl: 'https://mizore.blog/zh/',
-  targetUrl: 'https://mizore.blog/zh/xiaomi-book-pro-14/',
+  sourceUrl: 'https://blog.omicron0314.com/zh/',
+  targetUrl: 'https://blog.omicron0314.com/zh/blog-features-showcase/',
   createdAt: now,
 }
 
@@ -61,10 +61,10 @@ function consumeMarker(
 
 describe('article return marker creation', () => {
   it.each([
-    'https://mizore.blog/zh/',
-    'https://mizore.blog/zh/categories/%E6%8A%98%E8%85%BE/',
-    'https://mizore.blog/zh/tags/linux/',
-    'https://mizore.blog/zh/search/?q=linux',
+    'https://blog.omicron0314.com/zh/',
+    'https://blog.omicron0314.com/zh/categories/%E6%8A%98%E8%85%BE/',
+    'https://blog.omicron0314.com/zh/tags/linux/',
+    'https://blog.omicron0314.com/zh/search/?q=linux',
   ])('accepts a supported same-locale list source: %s', (sourceUrl) => {
     expect(createArticleReturnMarker({ ...baseMarker, sourceUrl })).toEqual({
       ...baseMarker,
@@ -73,9 +73,9 @@ describe('article return marker creation', () => {
   })
 
   it.each([
-    'https://mizore.blog/zh/tags/',
-    'https://mizore.blog/zh/categories/',
-    'https://mizore.blog/zh/xiaomi-book-pro-14/',
+    'https://blog.omicron0314.com/zh/tags/',
+    'https://blog.omicron0314.com/zh/categories/',
+    'https://blog.omicron0314.com/zh/blog-features-showcase/',
   ])('rejects a non-list source: %s', (sourceUrl) => {
     expect(createArticleReturnMarker({ ...baseMarker, sourceUrl })).toBeNull()
   })
@@ -84,20 +84,20 @@ describe('article return marker creation', () => {
     expect(
       createArticleReturnMarker({
         ...baseMarker,
-        targetUrl: 'https://example.com/zh/xiaomi-book-pro-14/',
+        targetUrl: 'https://example.com/zh/blog-features-showcase/',
       })
     ).toBeNull()
     expect(
       createArticleReturnMarker({
         ...baseMarker,
-        targetUrl: 'https://mizore.blog/en/xiaomi-book-pro-14/',
+        targetUrl: 'https://blog.omicron0314.com/en/blog-features-showcase/',
       })
     ).toBeNull()
   })
 
   it('rejects reserved targets and invalid timestamps', () => {
     expect(
-      createArticleReturnMarker({ ...baseMarker, targetUrl: 'https://mizore.blog/zh/search/' })
+      createArticleReturnMarker({ ...baseMarker, targetUrl: 'https://blog.omicron0314.com/zh/search/' })
     ).toBeNull()
     expect(createArticleReturnMarker({ ...baseMarker, createdAt: Number.NaN })).toBeNull()
   })
@@ -121,7 +121,7 @@ describe('article return marker consumption', () => {
 
   it('rejects and clears a marker for a different article', () => {
     const { memory, result } = consumeMarker(baseMarker, {
-      currentUrl: 'https://mizore.blog/zh/another-post/',
+      currentUrl: 'https://blog.omicron0314.com/zh/another-post/',
     })
 
     expect(result).toBe(false)

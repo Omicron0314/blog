@@ -1,60 +1,6 @@
----
-status: active
-audience: both
-authority: source-of-truth
-owner: docs-maintainer
-last_verified: 2026-07-11
-verified_by: command
-related_code:
-  - app/[locale]/page.tsx
-  - app/[locale]/[...slug]/page.tsx
-  - app/[locale]/categories/page.tsx
-  - app/[locale]/categories/[category]/page.tsx
-  - app/[locale]/tags/page.tsx
-  - app/[locale]/tags/[tag]/page.tsx
-  - app/theme-providers.tsx
-  - layouts/PostLayout.tsx
-  - layouts/ListLayoutWithTags.tsx
-  - components/PostCard.tsx
-  - components/ArticleCardPresentation.tsx
-  - components/ArticleGitMeta.tsx
-  - components/PostMeta.tsx
-  - components/MDXServerRenderer.tsx
-  - components/AppShell.tsx
-  - components/ArticleTransitionContext.tsx
-  - components/LanguageSwitcher.tsx
-  - components/ArticleReturnLink.tsx
-  - components/BlogListNavigationRecorder.tsx
-  - components/ArticleReader.tsx
-  - components/ArticleTableOfContents.tsx
-  - components/animata/ArticleCardTransitionOverlay.tsx
-  - components/animata/ArticleRouteSkeleton.tsx
-  - css/tailwind.css
-  - lib/articleFragment.ts
-  - lib/articleReturn.ts
-  - lib/articleTransition.ts
-  - lib/blogRouteState.ts
-  - lib/content/posts.ts
-  - lib/content/terms.ts
-  - lib/listPosts.ts
-  - lib/toc.ts
-  - next.config.js
-  - public/_headers
-  - tests/e2e/article-card-transition.spec.ts
-  - tests/e2e/term-routes.spec.ts
-  - tests/unit/articleTransition.test.ts
-update_when:
-  - architecture or build model changes
-  - list or article RSC boundaries change
-  - routing, return, or scroll behavior changes
-  - animation or loading ownership changes
-supersedes:
-superseded_by:
----
-
 # 软件架构
 
-本项目是纯静态双语博客。生产环境不运行 Node.js 服务，文章、列表和索引页面均在构建阶段预渲染。文章阅读采用路由优先架构：文章 URL 是独立阅读页面，不是列表卡片的展开状态。文章与历史所有权以 [ADR-0007](./adr/ADR-0007-route-first-article-reading.md) 为准，卡片到独立文章页的视觉连续性以 [ADR-0008](./adr/ADR-0008-app-store-article-card-transition.md) 为准，MDX 安全边界以 [ADR-0003](./adr/ADR-0003-remove-client-mdx-eval.md) 为准。
+本项目是纯静态双语博客。生产环境不运行 Node.js 服务，文章、列表和索引页面均在构建阶段预渲染。文章阅读采用路由优先架构：文章 URL 是独立阅读页面，不是列表卡片的展开状态。各架构决策的背景见[决策记录](./decisions.md)：文章与历史所有权（[ADR-0007](./decisions.md#adr-0007-路由优先的文章阅读)）、卡片到文章页的视觉连续性（[ADR-0008](./decisions.md#adr-0008-app-store-风格文章卡片转场)）、稳定根布局与本地服务器一致性（[ADR-0009](./decisions.md#adr-0009-稳定根布局与本地服务器一致性)）、MDX 安全边界（[ADR-0003](./decisions.md#adr-0003-移除浏览器端-mdx-求值)）。
 
 ## 构建模型
 
@@ -64,10 +10,12 @@ MDX files
   -> typed content data + generated MDX modules
   -> Next.js static routes
   -> out/
+  -> localized HTML language normalization
+  -> Pagefind index
   -> Cloudflare Pages
 ```
 
-构建入口是 `yarn build`。构建完成后，`out/` 是唯一部署产物。
+构建入口是 `yarn build`。`next build` 只在非开发阶段启用 `output: 'export'`；随后构建后处理先校正每个本地化 HTML 的 `<html lang>`，再让 Pagefind 扫描最终文档。构建完成后，`out/` 是唯一部署产物。
 
 ## 目录职责
 
@@ -102,6 +50,14 @@ docs/         架构决策与维护文档
 
 列表路由和文章路由拥有不同的 RSC 数据与页面几何。
 
+### 文档根与 404
+
+`app/layout.tsx` 是唯一文档根，由服务端拥有 `<html>`、`<head>`、`<body>`、全局样式、providers、分析脚本和 `AppShell`。`app/[locale]/layout.tsx` 只负责 locale 静态参数与 metadata，不生成第二套文档标签。这个边界确保正常路由与根级未知路由在 `next dev` 中都有稳定的 root layout。
+
+根布局的静态初值使用默认语言；`app/localized-html.tsx` 按 pathname 在初始浏览器文档及客户端导航时设置实际 `lang`。生产构建还会在 Pagefind 运行前递归校正 `out/{locale}/` 中的 HTML，因此静态文件和搜索索引分别得到 `zh-CN` 或 `en-US`，不依赖 hydration 才正确。
+
+`app/not-found.tsx` 和 `app/[locale]/not-found.tsx` 都使用 `components/NotFoundPage.tsx`。共享页面按 pathname 选择本地化文案，并统一 title、正文和返回链接。Next.js 15.5 开发服务器的原始 404 streaming shell 可以与 Caddy 返回的静态 `404/index.html` 不同；支持的一致性边界是浏览器完成框架渲染后可观察的 status、title、`html lang`、文案和链接，不要求响应字节相同。
+
 ### 列表路由
 
 首页、分类页和标签页必须只查询、排序并渲染 `BlogListPost` 卡片数据。列表 RSC payload 不得包含正文、`mdxModulePath`、编译后 MDX code 或隐藏的文章阅读树。分页或无限加载只改变可见卡片数量，不改变文章路由身份。
@@ -130,7 +86,7 @@ TOC、阅读进度、代码复制、主题、第三方 widget 和经过验证的
 
 surface、cover、title、Git 信息、summary、published date 与 primary tag 是持久元素。它们在快照终点与文章共享头部中必须保持相同的元素顺序、字体、字重、行高、换行约束和目标 geometry，并按 child 分别执行 layout projection；不得用 opacity crossfade 遮掩两套标题或元信息渲染。Git 相对时间在捕获时冻结，避免过渡中因时钟或 hydration 改变文案。read-more 只属于来源卡片，在 inert 快照中保留 layout space 后平滑淡出，返回接近来源卡片时再恢复；它不会成为文章页上的可聚焦自链接。该合同是规范性目标，不能仅凭本段文档推断实现已完成。
 
-转场覆盖层为 `z-index: 40`，Header 为 `z-index: 50`。`320px` 与 `390px` 下目标面宽度为 viewport 全宽、`top: 72px`、radius 为 `0`；`1440px` 下目标面宽 `780px`、水平居中、`top: 120px`、radius 为 `8px`。打开使用 `380 ms`，经验证的返回使用 `340 ms`，二者 easing 均为 `[0.32, 0.72, 0, 1]`。
+转场覆盖层为 `z-index: 40`，Header 为 `z-index: 50`。`320px` 与 `390px` 下目标面宽度为 viewport 全宽、`top: 72px`、radius 为 `0`；`640–1023px` 下目标面为居中 shell（`min(viewport - 30px, 1440px)`）、`top: 120px`、radius 为 `8px`；`1024px` 及以上目标面为同一居中 shell 减去左侧 TOC `256px` 与间距 `36px` 后的右侧栏，`top: 120px`、radius 为 `8px`。打开使用 `380 ms`，经验证的返回使用 `340 ms`，二者 easing 均为 `[0.32, 0.72, 0, 1]`。
 
 转场不等待路由，路由也不等待转场。普通文章 Link 立即导航；返回控制立即执行已验证的 Back 或本地化 fallback Link。返回折叠只有在列表提交后能找到匹配的完整卡片和有效 rectangle 时才继续，否则立即移除覆盖层；它不能滚动列表来制造目标。缺数据、无效矩形、storage 失败、route mismatch、动画中断和 viewport resize 同样立即退化为无覆盖层的普通导航。
 
@@ -173,7 +129,7 @@ Cloudflare Pages CSP 不为文章渲染开放 eval。`public/_headers`、生成�
 
 ## 路由结构
 
-默认语言是 `zh`。应用只保留显式语言路径；Cloudflare Pages redirects 把无语言前缀的历史 URL 永久跳到 `/zh/...`。
+默认语言是 `zh`。应用只保留显式语言路径；`public/_redirects` 是无语言前缀历史 URL 的权威规则，并把它们永久跳到 `/zh/...`。开发服务器通过 `next.config.js` 读取同一文件；生产导出把它复制到 `out/`，静态 preview 再由共享 parser 转换为 Caddy directives。Caddy 关闭自己的 canonical URI redirect，避免覆盖仓库定义的 trailing-slash 与 wildcard 行为。
 
 ```text
 /{locale}
@@ -189,4 +145,4 @@ Cloudflare Pages CSP 不为文章渲染开放 eval。`public/_headers`、生成�
 
 ## 运行时边界
 
-生产站点只依赖浏览器和 Cloudflare Pages 静态托管。运行时不存在文件系统读取、服务端 API、数据库或 Node.js server。搜索使用构建期 Pagefind 索引和按需加载的浏览器 runtime，不改变文章与列表的 RSC 数据边界。
+生产站点只依赖浏览器和 Cloudflare Pages 静态托管。运行时不存在文件系统读取、服务端 API、数据库或 Node.js server。搜索使用 HTML 语言校正后生成的 Pagefind 索引和按需加载的浏览器 runtime，不改变文章与列表的 RSC 数据边界。`yarn dev` 是非导出的 Next.js 开发运行时，`yarn preview` 是 Caddy 对 `out/` 的静态服务；两者的浏览器可观察路由合同由 `yarn test:e2e:parity` 验证。

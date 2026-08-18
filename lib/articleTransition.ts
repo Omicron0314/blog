@@ -1,3 +1,9 @@
+import {
+  ARTICLE_DESKTOP_TOC_BREAKPOINT,
+  ARTICLE_SHELL_MAX_WIDTH,
+  ARTICLE_TOC_GAP,
+  ARTICLE_TOC_WIDTH,
+} from '@/lib/articleLayout'
 import { normalizePathname } from '@/lib/blogRouteState'
 
 export const ARTICLE_TRANSITION_OPEN_DURATION_SECONDS = 0.38
@@ -321,8 +327,15 @@ export function getArticleTransitionDestination(
   }
 
   const mobile = viewport.width < 640
+  const desktop = viewport.width >= ARTICLE_DESKTOP_TOC_BREAKPOINT
   const top = mobile ? 72 : 120
-  const width = mobile ? viewport.width : Math.min(780, viewport.width - 30)
+  const shellWidth = mobile
+    ? viewport.width
+    : Math.min(ARTICLE_SHELL_MAX_WIDTH, viewport.width - 30)
+  const width = desktop ? shellWidth - ARTICLE_TOC_WIDTH - ARTICLE_TOC_GAP : shellWidth
+  const left = desktop
+    ? (viewport.width - shellWidth) / 2 + ARTICLE_TOC_WIDTH + ARTICLE_TOC_GAP
+    : (viewport.width - width) / 2
 
   if (width <= 0 || viewport.height <= top) {
     return null
@@ -330,7 +343,7 @@ export function getArticleTransitionDestination(
 
   return {
     top,
-    left: (viewport.width - width) / 2,
+    left,
     width,
     height: viewport.height - top,
     radius: mobile ? 0 : 8,

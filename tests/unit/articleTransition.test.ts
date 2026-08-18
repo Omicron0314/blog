@@ -15,10 +15,10 @@ const cardRect: ArticleTransitionRect = { top: 180, left: 430, width: 580, heigh
 const coverRect: ArticleTransitionRect = { top: 180, left: 430, width: 580, height: 219 }
 
 const snapshot: ArticleCardSnapshot = {
-  key: 'zh/xiaomi-book-pro-14',
+  key: 'zh/blog-features-showcase',
   sourcePath: '/zh/categories/%E6%8A%98%E8%85%BE',
-  targetPath: '/zh/xiaomi-book-pro-14',
-  imageSrc: 'https://mizore.blog/static/images/xiaomi.webp',
+  targetPath: '/zh/blog-features-showcase',
+  imageSrc: 'https://blog.omicron0314.com/static/images/xiaomi.webp',
   title: 'Xiaomi Book Pro 14',
   gitUpdated: '更新于 2026年5月10日 (2个月前)',
   gitSource: '查看源文',
@@ -42,8 +42,12 @@ describe('article transition geometry', () => {
       { top: 72, left: 0, width: 390, height: 772, radius: 0 },
     ],
     [
+      { width: 768, height: 900 },
+      { top: 120, left: 15, width: 738, height: 780, radius: 8 },
+    ],
+    [
       { width: 1440, height: 900 },
-      { top: 120, left: 330, width: 780, height: 780, radius: 8 },
+      { top: 120, left: 307, width: 1118, height: 780, radius: 8 },
     ],
   ])('creates the reading-surface destination for %o', (input, expected) => {
     expect(getArticleTransitionDestination(input)).toEqual(expected)
@@ -67,14 +71,14 @@ describe('article transition snapshots', () => {
         {
           ...snapshot,
           sourcePath: '/zh/',
-          targetPath: '/zh/xiaomi-book-pro-14/',
+          targetPath: '/zh/blog-features-showcase/',
           title: '  Xiaomi   Book  ',
         },
         viewport
       )
     ).toMatchObject({
       sourcePath: '/zh',
-      targetPath: '/zh/xiaomi-book-pro-14',
+      targetPath: '/zh/blog-features-showcase',
       title: 'Xiaomi Book',
     })
   })

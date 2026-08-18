@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getPostImageUrls, toAbsoluteUrl } from '@/lib/postImages'
 
-const siteUrl = 'https://mizore.blog'
+const siteUrl = 'https://blog.omicron0314.com'
 
 describe('toAbsoluteUrl', () => {
   it('passes through http(s) urls unchanged', () => {
@@ -10,7 +10,7 @@ describe('toAbsoluteUrl', () => {
 
   it('resolves relative urls against the site url', () => {
     expect(toAbsoluteUrl('/static/images/a.png', siteUrl)).toBe(
-      'https://mizore.blog/static/images/a.png'
+      'https://blog.omicron0314.com/static/images/a.png'
     )
   })
 })
@@ -23,15 +23,15 @@ describe('getPostImageUrls', () => {
       siteUrl,
     })
     expect(urls).toEqual([
-      'https://mizore.blog/static/images/a.png',
-      'https://mizore.blog/static/images/b.png',
+      'https://blog.omicron0314.com/static/images/a.png',
+      'https://blog.omicron0314.com/static/images/b.png',
     ])
   })
 
   it('falls back to the provided fallback when no images are present', () => {
     expect(
       getPostImageUrls({ image: null, images: undefined, fallback: '/static/banner.png', siteUrl })
-    ).toEqual(['https://mizore.blog/static/banner.png'])
+    ).toEqual(['https://blog.omicron0314.com/static/banner.png'])
   })
 
   it('returns an empty array when nothing is available', () => {

@@ -1,23 +1,3 @@
----
-status: active
-audience: both
-authority: source-of-truth
-owner: docs-maintainer
-last_verified: 2026-06-23
-verified_by: command
-related_code:
-  - content
-  - contentlayer
-  - contentlayer.config.ts
-  - components/MDXComponents.tsx
-update_when:
-  - content schema changes
-  - MDX rendering changes
-  - Contentlayer behavior changes
-supersedes:
-superseded_by:
----
-
 # 内容与 MDX
 
 文章使用 MDX 编写，构建时由 Contentlayer 转换为类型化数据。
@@ -127,6 +107,18 @@ content/blog/en/example.mdx
 - 自动 TOC 数据抽取
 - 普通 Markdown 图片
 - 表格横向滚动包装
+- ECharts 图表
+- 数学公式
+
+## 正文排版合同
+
+文章正文由 `article-prose` 作用域统一承载。文章页正文相关外边缘按层走同一条阅读 rail：文字类 block（标题、段落、列表、引用、details、脚注、license notice、文章详情和上下篇导航）与 `article-content-rail` 对齐，在 `1024px` 及以上左缘为 surface 左缘加 gutter；`pre`、Shiki figure、图片 figure 和行间 MathJax 在 surface 内 breakout 到 `calc(100% - 2 * gutter)`；表格使用 `fit-content` 紧凑尺寸并左对齐，仅在超出 breakout 上限时容器内横向滚动。普通段落、标题、列表、引用、脚注、details、kbd、abbr、mark、sub/sup 等 inline 和 block family 必须保持页面级无横向滚动；真正二维的代码块、表格和行间 MathJax 只能在自身容器内横向滚动，并需要保留可见横向滚动边缘提示。
+
+`1024px` 及以上的桌面文章页以 `article-reading-surface` 和正文 rail 作为主视觉中心：正文 rail 在 surface 内贴左对齐（左缘 = surface 左缘 + gutter），surface 填满居中 `article-shell` 的右侧栏。左侧 TOC 是辅助导航，保持 `256px` 列宽、低权重和固定 surface 间距，不参与 rail 对齐计算。`1023px` 及以下继续使用单列阅读布局和折叠 TOC。
+
+正文阅读宽度按语言调节：英文文章使用较窄的长文 measure，rail 上限 `49rem`；中文文章略宽，rail 上限 `56rem`，避免英文桌面行长过长或中文桌面断行过碎。普通正文在移动端不低于 16px，并用紧凑但可读的行高；标题层级按 h2-h6 递减，不用孤立装饰替代结构。
+
+inline code 使用正文专用语义 token。暗色模式下 inline code 必须是暗色 surface，不得沿用浅色 gradient 或浅色文字；链接里的 code 继承同一 surface/border，仅改变链接前景色。Shiki fenced code 仍由代码块组件和高亮主题控制，不套用 inline code 的 border、padding 或背景规则。
 
 文章内可用组件来自：
 
@@ -142,6 +134,9 @@ components/MDXComponents.tsx
 - `pre`
 - `table`
 - `Icon`
+- `ECharts`
+- `TradingViewMiniChart`
+- `TradingViewAdvancedChart`
 
 ## 图标
 
@@ -173,17 +168,92 @@ echo "hello"
 ```
 ````
 
-代码块渲染后带复制按钮。
+代码块渲染后会在代码上方显示一行安静的工具区：左侧是语言 logo 或文字标注，右侧是 GitHub 源码链接和复制按钮。代码内容保留内部横向滚动，320px 宽度下控件不得覆盖第一行代码。复制失败时页面会提示手动选择代码。
+
+## ECharts 图表
+
+文章里可以直接渲染 [Apache ECharts](https://echarts.apache.org/) 图表，支持明暗主题跟随和自适应宽度。图表库按需懒加载，不进入首屏包。
+
+推荐写法是使用 ` ```echarts ` 代码块，内容为图表的 option JSON；代码块 meta 支持 `title`（标题栏文字）和 `height`(像素高度，默认 360):
+
+````mdx
+```echarts title="每周访问量" height=320
+{
+  "tooltip": { "trigger": "axis" },
+  "xAxis": {
+    "type": "category",
+    "data": ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+  },
+  "yAxis": { "type": "value" },
+  "series": [
+    {
+      "name": "访问量",
+      "type": "line",
+      "smooth": true,
+      "areaStyle": {},
+      "data": [120, 200, 150, 80, 70, 110, 130]
+    }
+  ]
+}
+```
+````
+
+注意事项：
+
+- 代码块内容必须是合法的 JSON 对象（双引号、无注释、无尾随逗号),option 字段完整参考 [ECharts 配置项文档](https://echarts.apache.org/option.html)。
+- JSON 不合法时不会构建失败，而是回退渲染为普通的 `echarts` 代码块，方便排查。
+- `backgroundColor` 默认注入为 `transparent`,可以在 option 里覆盖。
+
+需要写函数等 JSON 表达不了的配置时，可以改用 MDX 组件直接传 JS 对象：
+
+```mdx
+<ECharts
+  title="柱状图"
+  height={300}
+  option={{
+    xAxis: { type: 'category', data: ['Q1', 'Q2', 'Q3', 'Q4'] },
+    yAxis: { type: 'value' },
+    series: [{ type: 'bar', data: [23, 45, 31, 58] }],
+  }}
+/>
+```
+
+可运行的示例见文章 `content/blog/zh/blog-git-metadata-and-icons.md` 的「代码块直接渲染 ECharts」一节。
+
+## 数学公式
+
+公式用 LaTeX 语法书写，构建时由 remark-math 解析、MathJax 渲染成内联 SVG，不加载任何客户端脚本或字体。
+
+行间公式把 `$$...$$` 单独成段：
+
+```mdx
+$$
+C_{\mathrm{call}} = T \times P_{\mathrm{in}}
+$$
+```
+
+行内公式把 `$$...$$` 写在同一行内：
+
+```mdx
+其中 $$f(h) = (1-h) + h \times r$$ 是缓存因子。
+```
+
+单个 `$` 保持字面值，不会被当作公式定界符，所以 `$AAPL` ticker shortcode 和 `$0.5` 这类货币文本不受影响。
+
+注意事项：
+
+- LaTeX 语法错误不会导致构建失败，公式位置会渲染出带错误说明的标记，写完应目视检查页面。
+- 行间公式在窄屏下可以在公式自身区域横向滚动；页面根部不应因此出现横向滚动。行内公式仍按正文流排版。
 
 ## 图片
 
 Markdown 图片：
 
 ```mdx
-![](/static/images/example.jpg)
+![图片说明](/static/images/example.jpg)
 ```
 
-Markdown 图片会渲染为带 `loading="lazy"` 和 `decoding="async"` 的原生 `img`。
+Markdown 图片会渲染为带 `loading="lazy"` 和 `decoding="async"` 的原生 `img`，并继承文章正文的圆角和细 outline。内容图片必须写有意义的 alt；只有纯装饰图片才使用空 alt。Markdown 图片 title 会显示为 caption。
 
 需要更精细控制时，可以使用 MDX 组件：
 
@@ -211,7 +281,6 @@ scripts/rss.mjs
 
 这些能力不属于当前 MDX 管线：
 
-- 数学公式
 - citation/bibliography
 - GitHub blockquote alert
 - 内置搜索索引
