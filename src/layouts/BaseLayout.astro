@@ -1,0 +1,215 @@
+---
+import { DEFAULT_DESIGN_PREFS, DESIGN_STORAGE_KEY, SITE } from '../lib/design-tokens';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  canonicalPath = Astro.url.pathname,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE.siteUrl).toString();
+const prefsKey = DESIGN_STORAGE_KEY;
+const defaults = DEFAULT_DESIGN_PREFS;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-palette="stitch" data-typo="serif" data-texture="plain" data-keycap="stitch" data-numerals="persian" data-motif="persian" data-sound="off">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+    <link rel="apple-touch-icon" href="/static/favicons/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.title} RSS`} href="/rss.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant:wght@600;700&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@400;600;700&family=Spline+Sans+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline define:vars={{ prefsKey, defaults }}>
+      (function () {
+        var root = document.documentElement;
+        var prefs = Object.assign({}, defaults);
+        try {
+          var raw = localStorage.getItem(prefsKey);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              Object.assign(prefs, parsed);
+            }
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            prefs.theme = 'dark';
+          }
+        } catch (e) {}
+        root.dataset.theme = prefs.theme || 'light';
+        root.dataset.palette = prefs.palette || 'stitch';
+        root.dataset.typo = prefs.typo || 'serif';
+        root.dataset.texture = prefs.texture || 'plain';
+        root.dataset.keycap = prefs.keycap || 'stitch';
+        root.dataset.numerals = prefs.numerals || 'persian';
+        root.dataset.motif = prefs.motif || 'persian';
+        root.dataset.sound = prefs.sound || 'off';
+      })();
+    </script>
+  </head>
+
+  <body class="bg-surface text-on-surface antialiased">
+    <div class="min-h-screen flex flex-col">
+      <slot />
+    </div>
+
+    <script is:inline define:vars={{ prefsKey, defaults }}>
+      (function () {
+        var root = document.documentElement;
+        var audioCtx = null;
+
+        function readPrefs() {
+          var out = Object.assign({}, defaults, {
+            theme: root.dataset.theme || defaults.theme,
+            palette: root.dataset.palette || defaults.palette,
+            typo: root.dataset.typo || defaults.typo,
+            texture: root.dataset.texture || defaults.texture,
+            keycap: root.dataset.keycap || defaults.keycap,
+            numerals: root.dataset.numerals || defaults.numerals,
+            motif: root.dataset.motif || defaults.motif,
+            sound: root.dataset.sound || defaults.sound,
+          });
+          try {
+            var raw = localStorage.getItem(prefsKey);
+            if (raw) {
+              Object.assign(out, JSON.parse(raw));
+            }
+          } catch (e) {}
+          return out;
+        }
+
+        function savePrefs(next) {
+          root.dataset.theme = next.theme;
+          root.dataset.palette = next.palette;
+          root.dataset.typo = next.typo;
+          root.dataset.texture = next.texture;
+          root.dataset.keycap = next.keycap;
+          root.dataset.numerals = next.numerals;
+          root.dataset.motif = next.motif;
+          root.dataset.sound = next.sound;
+          try {
+            localStorage.setItem(prefsKey, JSON.stringify(next));
+          } catch (e) {}
+          window.dispatchEvent(new CustomEvent('omicron:prefs-change', { detail: next }));
+        }
+
+        function playKeyClick() {
+          if (root.dataset.sound !== 'on') return;
+          try {
+            var AudioCtor = window.AudioContext || window['webkitAudioContext'];
+            if (!AudioCtor) return;
+            if (!audioCtx) audioCtx = new AudioCtor();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            var now = audioCtx.currentTime;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1600, now);
+            osc.frequency.exponentialRampToValueAtTime(320, now + 0.022);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.025);
+          } catch (e) {}
+        }
+
+        window.__omicronDesign = {
+          readPrefs: readPrefs,
+          savePrefs: savePrefs,
+          playKeyClick: playKeyClick,
+          defaults: defaults,
+        };
+
+        document.addEventListener('click', function (e) {
+          var target = e.target;
+          if (!(target instanceof Element)) return;
+
+          var keycapEl = target.closest('.keycap');
+          if (keycapEl) {
+            playKeyClick();
+          }
+
+          var themeBtn = target.closest('[data-theme-toggle]');
+          if (themeBtn) {
+            var prefs = readPrefs();
+            prefs.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            savePrefs(prefs);
+            return;
+          }
+
+          var copyBtn = target.closest('[data-copy-code]');
+          if (copyBtn) {
+            var frame = copyBtn.closest('.code-frame');
+            var codeEl = frame ? frame.querySelector('pre code, pre') : null;
+            if (codeEl && navigator.clipboard) {
+              navigator.clipboard.writeText(codeEl.textContent || '').then(function () {
+                var prev = copyBtn.textContent;
+                copyBtn.textContent = 'COPIED';
+                setTimeout(function () {
+                  copyBtn.textContent = prev || 'COPY';
+                }, 1400);
+              });
+            }
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          var active = document.activeElement;
+          if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+            return;
+          }
+
+          if (e.key === 't' || e.key === 'T') {
+            playKeyClick();
+            var prefs = readPrefs();
+            prefs.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            savePrefs(prefs);
+            return;
+          }
+
+          if (e.key === 'g' || e.key === 'G') {
+            playKeyClick();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+
+          if (['1', '2', '3', '4'].includes(e.key)) {
+            var chips = document.querySelectorAll('.filter-chip');
+            var idx = Number(e.key) - 1;
+            if (chips[idx] instanceof HTMLElement) {
+              chips[idx].click();
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

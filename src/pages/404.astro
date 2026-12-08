@@ -1,0 +1,36 @@
+---
+import Footer from '../components/Footer.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/design-tokens';
+---
+
+<BaseLayout title={`404 — ${SITE.title}`} description="页面未找到">
+  <SiteHeader />
+
+  <main class="max-w-5xl w-full mx-auto px-gutter-md md:px-page-margin py-section flex-1 flex flex-col items-start justify-center gap-gutter-md">
+    <span class="font-label text-label-md text-secondary tabular-nums">HTTP 404 · ARCHIVE ENTRY NOT FOUND</span>
+    <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+      页面未在归档中
+    </h1>
+    <p class="font-body text-body-lg text-on-surface-variant max-w-prose">
+      当前访问的路径不存在，或已被合并至新的静态归档目录。
+    </p>
+    <div class="pt-gutter-sm flex flex-wrap items-center gap-gutter-sm">
+      <a
+        href="/"
+        class="keycap inline-flex items-center px-gutter-md py-gutter-sm rounded bg-primary text-on-primary border border-primary font-label text-label-lg hover:bg-primary-container"
+      >
+        返回首页
+      </a>
+      <a
+        href="/tags/"
+        class="keycap inline-flex items-center px-gutter-md py-gutter-sm rounded bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container"
+      >
+        浏览标签
+      </a>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

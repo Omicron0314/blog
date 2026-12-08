@@ -1,42 +1,20 @@
-# mizore-blog
+# 白令白 · Omicron0314 个人博客
 
-一个静态个人博客。内容用 MDX 编写，构建时由 Contentlayer 生成类型化数据，Next.js App Router 负责页面渲染，最终导出为静态文件并部署到 Cloudflare Pages。
+基于 **Astro 7 + Tailwind CSS v4** 构建的极简静态博客，部署于 **Cloudflare Workers Static Assets**。
 
-## 技术栈
+## 设计语言
 
-- Next.js App Router
-- React
-- Contentlayer
-- Tailwind CSS
-- MDX
-- GitHub Actions
-- Cloudflare Pages
+- **秩序骨架**：单栏归档索引 + 阅读页左侧 Sticky 刻度标尺与目录。
+- **M3 表面层级**：采用语义化 Surface / Container 色阶区分画布与卡片。
+- **丝路矿物色与几何**：默认 Stitch 原稿青金石 × 藏朱砂 × 羊皮纸色板，内置波斯八角星分隔符与多文字数字编号（波斯 `۰۱` / 阿拉伯 `01` / 藏文 `༠༡`）。
+- **80s 打字机与机械键帽**：等宽元数据标签、机械键帽筛选器，支持 `/lab/` 设计语言实验室实时调参。
 
-## 快速开始
+## 常用命令
 
 ```bash
-yarn install
-yarn dev
+npm run dev             # 启动本地 Astro 开发服务器 (http://localhost:4321)
+npm run check           # 运行 Astro 与 TypeScript 严格检查
+npm run build           # 构建静态产物到 dist/
+npm run preview:worker  # 使用 Wrangler 在本地模拟 Cloudflare Workers 运行环境
+npm run deploy          # 构建并部署到 Cloudflare Workers
 ```
-
-常用命令：
-
-```bash
-yarn dev          # 本地开发服务器
-yarn lint         # ESLint 检查
-yarn build        # 生成静态站点到 out/
-yarn preview      # 构建静态站点并用本地 Caddy 预览
-yarn write-blog   # 使用 CLI 创建新博客文章
-```
-
-`yarn preview` 第一次运行会自动下载固定版本的 Caddy 到 `.tools/caddy/`，随后终端会持续显示可点击的 Local/Network 预览地址。
-
-Node.js 版本以 `.node-version` 为准，包管理器版本以 `packageManager` 为准。
-
-## 文档
-
-- [软件架构](docs/architecture.md)
-- [架构决策记录](docs/decisions.md)
-- [本地开发](docs/development.md)
-- [部署](docs/deployment.md)
-- [内容与 MDX](docs/content.md)

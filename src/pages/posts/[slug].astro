@@ -1,0 +1,166 @@
+---
+import { render } from 'astro:content';
+import Footer from '../../components/Footer.astro';
+import ReadingRuler from '../../components/ReadingRuler.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../lib/design-tokens';
+import {
+  estimateReadingMinutes,
+  formatDateFull,
+  getCategoryLabel,
+  getPublishedPosts,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index > 0 ? posts[index - 1] : null,
+      nextPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const dateStr = formatDateFull(post.data.date);
+const readingMinutes = estimateReadingMinutes(post.body ?? '');
+const categoryLabel = getCategoryLabel(post.data.category);
+---
+
+<BaseLayout
+  title={`${post.data.title} — ${SITE.title}`}
+  description={post.data.summary || SITE.description}
+  canonicalPath={`/posts/${post.id}/`}
+>
+  <SiteHeader active="home" />
+
+  <main id="main" class="max-w-5xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-section flex-1 flex flex-col gap-gutter-lg md:gap-gutter-xl">
+    <!-- Article Header Block -->
+    <header class="flex flex-col gap-gutter-sm md:gap-gutter-md border-b border-outline-variant pb-gutter-lg md:pb-gutter-xl">
+      <div class="flex flex-wrap items-center gap-gutter-xs md:gap-gutter-sm">
+        <a
+          href="/"
+          class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary hover:underline"
+        >
+          <svg
+            class="w-3.5 h-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7"></path>
+          </svg>
+          <span>所有文章</span>
+        </a>
+        <span class="font-label text-label-md text-on-surface-variant">/</span>
+        <time datetime={post.data.date.toISOString()} class="font-label text-label-md text-on-surface-variant tabular-nums">
+          {dateStr}
+        </time>
+        <span class="font-label text-label-md text-secondary">
+          {categoryLabel} · {readingMinutes} 分钟阅读
+        </span>
+      </div>
+
+      <h1 class="font-title text-headline-md md:text-headline-lg text-on-surface max-w-prose text-balance">
+        {post.data.title}
+      </h1>
+
+      {post.data.summary && (
+        <p class="font-body text-body-md md:text-body-lg text-on-surface-variant max-w-prose text-pretty">
+          {post.data.summary}
+        </p>
+      )}
+
+      {post.data.tags.length > 0 && (
+        <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs">
+          {post.data.tags.map((tag) => (
+            <a
+              href={`/tags/?tag=${encodeURIComponent(tag)}`}
+              class="font-label text-label-md px-gutter-xs md:px-gutter-sm py-0.5 rounded bg-surface-container text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors duration-state-change"
+            >
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <!-- 2-Column Left Sticky TOC + Main Article Body -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg md:gap-gutter-xl items-start">
+      <ReadingRuler
+        headings={headings}
+        dateStr={dateStr}
+        readingMinutes={readingMinutes}
+        categoryLabel={categoryLabel}
+      />
+
+      <article id="reading-article" class="md:col-span-8 flex flex-col gap-gutter-lg max-w-prose min-w-0">
+        <div class="prose-archival">
+          <Content />
+        </div>
+
+        <!-- Prev / Next Article Navigation -->
+        <nav
+          aria-label="上下篇导航"
+          class="mt-gutter-md md:mt-gutter-lg pt-gutter-md md:pt-gutter-lg border-t border-outline-variant grid grid-cols-2 gap-gutter-sm md:gap-gutter-md"
+        >
+          {
+            prevPost ? (
+              <a
+                href={`/posts/${prevPost.id}/`}
+                class="group flex flex-col gap-gutter-xs p-gutter-sm rounded hover:bg-surface-container-low transition-colors duration-state-change"
+              >
+                <span class="font-label text-label-md text-on-surface-variant">← 上一篇</span>
+                <span class="font-body text-body-md text-on-surface group-hover:text-primary line-clamp-2">
+                  {prevPost.data.title}
+                </span>
+              </a>
+            ) : (
+              <a
+                href="/"
+                class="group flex flex-col gap-gutter-xs p-gutter-sm rounded hover:bg-surface-container-low transition-colors duration-state-change"
+              >
+                <span class="font-label text-label-md text-on-surface-variant">← 返回索引</span>
+                <span class="font-body text-body-md text-on-surface group-hover:text-primary">
+                  全部文章归档
+                </span>
+              </a>
+            )
+          }
+
+          {
+            nextPost ? (
+              <a
+                href={`/posts/${nextPost.id}/`}
+                class="group flex flex-col items-end gap-gutter-xs p-gutter-sm rounded hover:bg-surface-container-low transition-colors duration-state-change text-right"
+              >
+                <span class="font-label text-label-md text-on-surface-variant">下一篇 →</span>
+                <span class="font-body text-body-md text-on-surface group-hover:text-primary line-clamp-2">
+                  {nextPost.data.title}
+                </span>
+              </a>
+            ) : (
+              <a
+                href="/lab/"
+                class="group flex flex-col items-end gap-gutter-xs p-gutter-sm rounded hover:bg-surface-container-low transition-colors duration-state-change text-right"
+              >
+                <span class="font-label text-label-md text-on-surface-variant">调色与排版 →</span>
+                <span class="font-body text-body-md text-on-surface group-hover:text-primary">
+                  前往设计实验室
+                </span>
+              </a>
+            )
+          }
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

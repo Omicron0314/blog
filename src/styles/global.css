@@ -1,0 +1,723 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@theme inline {
+  --color-accent: var(--md-accent);
+  --color-primary: var(--md-primary);
+  --color-on-primary: var(--md-on-primary);
+  --color-primary-container: var(--md-primary-container);
+  --color-on-primary-container: var(--md-on-primary-container);
+  --color-secondary: var(--md-secondary);
+  --color-on-secondary: var(--md-on-secondary);
+  --color-secondary-container: var(--md-secondary-container);
+  --color-on-secondary-container: var(--md-on-secondary-container);
+  --color-tertiary: var(--md-tertiary);
+  --color-on-tertiary: var(--md-on-tertiary);
+  --color-error: var(--md-error);
+  --color-on-error: var(--md-on-error);
+  --color-background: var(--md-background);
+  --color-on-background: var(--md-on-background);
+  --color-surface: var(--md-surface);
+  --color-surface-container-lowest: var(--md-surface-container-lowest);
+  --color-surface-container-low: var(--md-surface-container-low);
+  --color-surface-container: var(--md-surface-container);
+  --color-surface-container-high: var(--md-surface-container-high);
+  --color-on-surface: var(--md-on-surface);
+  --color-surface-variant: var(--md-surface-variant);
+  --color-on-surface-variant: var(--md-on-surface-variant);
+  --color-outline: var(--md-outline);
+  --color-outline-variant: var(--md-outline-variant);
+
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  --font-display: var(--sys-font-display);
+  --font-headline: var(--sys-font-headline);
+  --font-title: var(--sys-font-title);
+  --font-body: var(--sys-font-body);
+  --font-label: var(--sys-font-label);
+
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 90ms;
+}
+
+/* ============================================================
+   1. M3 Semantic Color Palettes (Light & Dark)
+   Default: Stitch 原稿 — 丝路青金 × 藏朱砂 × 羊皮古纸
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --md-accent: #B85D3B;
+  --md-primary: #002444;
+  --md-on-primary: #FFFFFF;
+  --md-primary-container: #163A5F;
+  --md-on-primary-container: #84A4CF;
+  --md-secondary: #994626;
+  --md-on-secondary: #FFFFFF;
+  --md-secondary-container: #FF956E;
+  --md-on-secondary-container: #762C0D;
+  --md-tertiary: #361E00;
+  --md-on-tertiary: #FFFFFF;
+  --md-error: #BA1A1A;
+  --md-on-error: #FFFFFF;
+  --md-background: #FDF9F1;
+  --md-on-background: #1C1C17;
+  --md-surface: #FDF9F1;
+  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-low: #F7F3EB;
+  --md-surface-container: #F1EDE6;
+  --md-surface-container-high: #ECE8E0;
+  --md-on-surface: #1C1C17;
+  --md-surface-variant: #DFE2EB;
+  --md-on-surface-variant: #43474E;
+  --md-outline: #73777F;
+  --md-outline-variant: #C3C6CF;
+  --grid-line-color: rgba(0, 36, 68, 0.045);
+
+  /* Typography presets — Default matches Stitch exactly */
+  --sys-font-display: "Cormorant", "Noto Serif SC", serif;
+  --sys-font-headline: "Cormorant", "Noto Serif SC", serif;
+  --sys-font-title: "FangSong", "STFangsong", "Noto Serif SC", serif;
+  --sys-font-body: "FangSong", "STFangsong", "Noto Serif SC", serif;
+  --sys-font-label: "Spline Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Keycap physical border depth */
+  --keycap-bottom: 2px;
+  --keycap-shadow: none;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --md-accent: #E07A5F;
+  --md-primary: #A8C9F5;
+  --md-on-primary: #0A3256;
+  --md-primary-container: #163A5F;
+  --md-on-primary-container: #84A4CF;
+  --md-secondary: #FFB59B;
+  --md-on-secondary: #5C1A00;
+  --md-secondary-container: #7E3113;
+  --md-on-secondary-container: #FFA07F;
+  --md-tertiary: #F3BC7F;
+  --md-on-tertiary: #482A00;
+  --md-error: #FFB4AB;
+  --md-on-error: #690005;
+  --md-background: #14130F;
+  --md-on-background: #E6E2DA;
+  --md-surface: #14130F;
+  --md-surface-container-lowest: #0F0E0A;
+  --md-surface-container-low: #1C1C17;
+  --md-surface-container: #20201B;
+  --md-surface-container-high: #2B2A25;
+  --md-on-surface: #E6E2DA;
+  --md-surface-variant: #43474E;
+  --md-on-surface-variant: #C3C6CF;
+  --md-outline: #8D9199;
+  --md-outline-variant: #43474E;
+  --grid-line-color: rgba(168, 201, 245, 0.055);
+}
+
+/* Palette: 伊斯法罕松石 (Isfahan Turquoise) */
+html[data-palette="isfahan"] {
+  --md-accent: #B86524;
+  --md-primary: #0F4C5C;
+  --md-on-primary: #FFFFFF;
+  --md-primary-container: #1C6478;
+  --md-on-primary-container: #C4ECF5;
+  --md-secondary: #A8581B;
+  --md-on-secondary: #FFFFFF;
+  --md-secondary-container: #FFD6B6;
+  --md-on-secondary-container: #632D00;
+  --md-tertiary: #453317;
+  --md-on-tertiary: #FFFFFF;
+  --md-surface: #F8F5EE;
+  --md-background: #F8F5EE;
+  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-low: #F1EDE4;
+  --md-surface-container: #EAE5DA;
+  --md-surface-container-high: #E2DDD0;
+  --md-on-surface: #1A1E1E;
+  --md-on-background: #1A1E1E;
+  --md-surface-variant: #DCE4E5;
+  --md-on-surface-variant: #404A4C;
+  --md-outline: #6E797B;
+  --md-outline-variant: #BFC9CB;
+  --grid-line-color: rgba(15, 76, 92, 0.05);
+}
+
+html[data-palette="isfahan"][data-theme="dark"] {
+  --md-accent: #F2B880;
+  --md-primary: #7AD0E0;
+  --md-on-primary: #003640;
+  --md-primary-container: #154E5C;
+  --md-on-primary-container: #B9ECF7;
+  --md-secondary: #F2B880;
+  --md-on-secondary: #4D2600;
+  --md-secondary-container: #733F10;
+  --md-on-secondary-container: #FFE0C2;
+  --md-surface: #101617;
+  --md-background: #101617;
+  --md-surface-container-lowest: #0B1011;
+  --md-surface-container-low: #171F20;
+  --md-surface-container: #1D2627;
+  --md-surface-container-high: #263032;
+  --md-on-surface: #E1E7E7;
+  --md-on-background: #E1E7E7;
+  --md-surface-variant: #3D484A;
+  --md-on-surface-variant: #BCC7C9;
+  --md-outline: #859193;
+  --md-outline-variant: #384446;
+  --grid-line-color: rgba(122, 208, 224, 0.055);
+}
+
+/* Palette: 藏地朱砂经卷 (Tibetan Cinnabar & Gold) */
+html[data-palette="thangka"] {
+  --md-accent: #A63329;
+  --md-primary: #6E1E1B;
+  --md-on-primary: #FFFFFF;
+  --md-primary-container: #8F2D29;
+  --md-on-primary-container: #FFDAD5;
+  --md-secondary: #8C6218;
+  --md-on-secondary: #FFFFFF;
+  --md-secondary-container: #F5DFB0;
+  --md-on-secondary-container: #4F3500;
+  --md-tertiary: #23384C;
+  --md-on-tertiary: #FFFFFF;
+  --md-surface: #F6EFE2;
+  --md-background: #F6EFE2;
+  --md-surface-container-lowest: #FDF9F3;
+  --md-surface-container-low: #EFE7D8;
+  --md-surface-container: #E7DECE;
+  --md-surface-container-high: #DFD5C3;
+  --md-on-surface: #221A17;
+  --md-on-background: #221A17;
+  --md-surface-variant: #E8DCD5;
+  --md-on-surface-variant: #50433E;
+  --md-outline: #82736C;
+  --md-outline-variant: #CFC0B7;
+  --grid-line-color: rgba(110, 30, 27, 0.05);
+}
+
+html[data-palette="thangka"][data-theme="dark"] {
+  --md-accent: #F5B3A8;
+  --md-primary: #F5B3A8;
+  --md-on-primary: #52100E;
+  --md-primary-container: #732320;
+  --md-on-primary-container: #FFDAD5;
+  --md-secondary: #E6C37A;
+  --md-on-secondary: #432E00;
+  --md-secondary-container: #634609;
+  --md-on-secondary-container: #FFE5B2;
+  --md-surface: #161110;
+  --md-background: #161110;
+  --md-surface-container-lowest: #100C0B;
+  --md-surface-container-low: #1F1917;
+  --md-surface-container: #261F1D;
+  --md-surface-container-high: #302825;
+  --md-on-surface: #EAE0DA;
+  --md-on-background: #EAE0DA;
+  --md-surface-variant: #4B3E39;
+  --md-on-surface-variant: #D0C0B9;
+  --md-outline: #988881;
+  --md-outline-variant: #4A3E39;
+  --grid-line-color: rgba(245, 179, 168, 0.055);
+}
+
+/* Palette: 1984 蓝图与琥珀终端 (1984 Blueprint & CRT Amber) */
+html[data-palette="blueprint84"] {
+  --md-accent: #C85A17;
+  --md-primary: #1741CC;
+  --md-on-primary: #FFFFFF;
+  --md-primary-container: #2B57E0;
+  --md-on-primary-container: #E3E9FF;
+  --md-secondary: #C85A17;
+  --md-on-secondary: #FFFFFF;
+  --md-secondary-container: #FFE0C8;
+  --md-on-secondary-container: #632800;
+  --md-tertiary: #111827;
+  --md-on-tertiary: #FFFFFF;
+  --md-surface: #F4F5F7;
+  --md-background: #F4F5F7;
+  --md-surface-container-lowest: #FFFFFF;
+  --md-surface-container-low: #ECEEF2;
+  --md-surface-container: #E4E7ED;
+  --md-surface-container-high: #DCE0E8;
+  --md-on-surface: #111318;
+  --md-on-background: #111318;
+  --md-surface-variant: #DDE2EC;
+  --md-on-surface-variant: #434957;
+  --md-outline: #707787;
+  --md-outline-variant: #C2C8D6;
+  --grid-line-color: rgba(23, 65, 204, 0.055);
+}
+
+html[data-palette="blueprint84"][data-theme="dark"] {
+  --md-accent: #FFB000;
+  --md-primary: #81A8FF;
+  --md-on-primary: #07226B;
+  --md-primary-container: #153796;
+  --md-on-primary-container: #D9E4FF;
+  --md-secondary: #FFB000;
+  --md-on-secondary: #442A00;
+  --md-secondary-container: #664200;
+  --md-on-secondary-container: #FFE09E;
+  --md-surface: #0B0F17;
+  --md-background: #0B0F17;
+  --md-surface-container-lowest: #070A10;
+  --md-surface-container-low: #111724;
+  --md-surface-container: #161E2E;
+  --md-surface-container-high: #1E283C;
+  --md-on-surface: #E5E9F0;
+  --md-on-background: #E5E9F0;
+  --md-surface-variant: #2E374B;
+  --md-on-surface-variant: #B3BCCC;
+  --md-outline: #7D8799;
+  --md-outline-variant: #2C3548;
+  --grid-line-color: rgba(129, 168, 255, 0.07);
+}
+
+/* ============================================================
+   2. Typography Presets
+   ============================================================ */
+html[data-typo="noto-serif"] {
+  --sys-font-display: "Cormorant", "Noto Serif SC", serif;
+  --sys-font-headline: "Cormorant", "Noto Serif SC", serif;
+  --sys-font-title: "Noto Serif SC", serif;
+  --sys-font-body: "Noto Serif SC", serif;
+  --sys-font-label: "Spline Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html[data-typo="editorial-mix"] {
+  --sys-font-display: "Cormorant", "Noto Serif SC", serif;
+  --sys-font-headline: "Cormorant", "Noto Serif SC", serif;
+  --sys-font-title: "Noto Serif SC", serif;
+  --sys-font-body: "PingFang SC", "Noto Sans SC", "Inter", system-ui, sans-serif;
+  --sys-font-label: "IBM Plex Mono", "Spline Sans Mono", ui-monospace, monospace;
+}
+
+html[data-typo="typewriter-80s"] {
+  --sys-font-display: "IBM Plex Mono", "Noto Serif SC", monospace;
+  --sys-font-headline: "IBM Plex Mono", "Noto Serif SC", monospace;
+  --sys-font-title: "IBM Plex Mono", "Noto Serif SC", monospace;
+  --sys-font-body: "IBM Plex Mono", "Noto Serif SC", monospace;
+  --sys-font-label: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ============================================================
+   3. Exact Stitch Typography Scale Utilities
+   ============================================================ */
+@layer utilities {
+  .text-display-lg {
+    font-size: 48px;
+    line-height: 56px;
+    letter-spacing: -0.5px;
+    font-weight: 700;
+  }
+  .text-display-lg-mobile {
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: -0.25px;
+    font-weight: 700;
+  }
+  .text-headline-lg {
+    font-size: 28px;
+    line-height: 36px;
+    letter-spacing: -0.25px;
+    font-weight: 600;
+  }
+  .text-headline-md {
+    font-size: 22px;
+    line-height: 28px;
+    letter-spacing: 0px;
+    font-weight: 600;
+  }
+  .text-title-md {
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: 0px;
+    font-weight: 600;
+  }
+  .text-body-lg {
+    font-size: 16px;
+    line-height: 28px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+  .text-body-md {
+    font-size: 14px;
+    line-height: 24px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+  .text-label-lg {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+  }
+  .text-label-md {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.4px;
+    font-weight: 400;
+  }
+  .text-label-sm {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.5px;
+    font-weight: 400;
+  }
+  .duration-state-change {
+    transition-duration: 90ms;
+  }
+  .duration-surface-enter {
+    transition-duration: 200ms;
+  }
+  .ease-state-change {
+    transition-timing-function: ease-out;
+  }
+  .ease-surface-enter {
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+/* ============================================================
+   4. View Transitions & Base Canvas
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--md-surface);
+  color: var(--md-on-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--md-surface);
+  color: var(--md-on-surface);
+  font-family: var(--sys-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--md-primary) 16%, transparent);
+  color: var(--md-primary);
+}
+
+/* ============================================================
+   5. Paper Textures (Plain / Archival 24px Grid / Paper Grain)
+   ============================================================ */
+.archival-grid-bg,
+html[data-texture="grid"] body {
+  background-image:
+    linear-gradient(to right, var(--grid-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html[data-texture="grain"] body {
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--md-on-surface) 4.5%, transparent) 0.65px, transparent 0.65px),
+    radial-gradient(color-mix(in srgb, var(--md-accent) 4%, transparent) 0.65px, transparent 0.65px);
+  background-size: 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+/* ============================================================
+   6. Mechanical Keycap System (Flat / Stitch 2px / SA 3px)
+   ============================================================ */
+html[data-keycap="flat"] {
+  --keycap-bottom: 1px;
+  --keycap-shadow: none;
+}
+
+html[data-keycap="stitch"] {
+  --keycap-bottom: 2px;
+  --keycap-shadow: none;
+}
+
+html[data-keycap="sa"] {
+  --keycap-bottom: 3px;
+  --keycap-shadow: 0 2px 0 color-mix(in srgb, var(--md-on-surface) 18%, transparent);
+}
+
+.keycap {
+  border-bottom-width: var(--keycap-bottom);
+  box-shadow: var(--keycap-shadow);
+  transition: transform 60ms ease-out, background-color 90ms ease-out, border-color 90ms ease-out, color 90ms ease-out;
+}
+
+.keycap:active,
+.keycap.is-pressed {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* ============================================================
+   7. Numeral Script Switcher (Persian ۰۱ / Arabic 01 / Tibetan ༠༡)
+   ============================================================ */
+.num-display::before {
+  content: attr(data-num-persian);
+}
+
+html[data-numerals="arabic"] .num-display::before {
+  content: attr(data-num-arabic);
+}
+
+html[data-numerals="tibetan"] .num-display::before {
+  content: attr(data-num-tibetan);
+}
+
+/* ============================================================
+   8. Geometric Motif Switcher (Persian Star / Tibetan / 4-Point)
+   ============================================================ */
+.persian-divider .motif-tibetan,
+.persian-divider .motif-fourpoint {
+  display: none;
+}
+
+html[data-motif="tibetan"] .persian-divider .motif-persian,
+html[data-motif="tibetan"] .persian-divider .motif-fourpoint {
+  display: none;
+}
+html[data-motif="tibetan"] .persian-divider .motif-tibetan {
+  display: block;
+}
+
+html[data-motif="fourpoint"] .persian-divider .motif-persian,
+html[data-motif="fourpoint"] .persian-divider .motif-tibetan {
+  display: none;
+}
+html[data-motif="fourpoint"] .persian-divider .motif-fourpoint {
+  display: block;
+}
+
+/* ============================================================
+   9. Shiki Dual Theme & Code Frame
+   ============================================================ */
+.code-frame pre.astro-code {
+  margin: 0;
+  padding: 6px 0 0;
+  background-color: transparent !important;
+  font-family: var(--sys-font-label);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.code-frame pre.astro-code code {
+  font-family: inherit;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+
+html[data-theme="dark"] .astro-code,
+html[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: transparent !important;
+}
+
+/* ============================================================
+   10. Archival Prose (Article Reading Typography)
+   ============================================================ */
+.prose-archival {
+  counter-reset: prose-sec;
+  color: var(--md-on-surface);
+  font-family: var(--sys-font-body);
+  font-size: 16px;
+  line-height: 28px;
+}
+
+.prose-archival > * + * {
+  margin-top: 16px;
+}
+
+.prose-archival h2 {
+  counter-increment: prose-sec;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 32px;
+  margin-bottom: 12px;
+  font-family: var(--sys-font-title);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--md-primary);
+  scroll-margin-top: 24px;
+}
+
+.prose-archival h2::before {
+  content: counter(prose-sec, decimal-leading-zero);
+  font-family: var(--sys-font-label);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--md-secondary);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.prose-archival h3 {
+  margin-top: 24px;
+  margin-bottom: 8px;
+  font-family: var(--sys-font-title);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--md-on-surface);
+  scroll-margin-top: 24px;
+}
+
+.prose-archival h4 {
+  margin-top: 18px;
+  margin-bottom: 6px;
+  font-family: var(--sys-font-label);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--md-secondary);
+  scroll-margin-top: 24px;
+}
+
+.prose-archival p {
+  text-wrap: pretty;
+}
+
+.prose-archival a {
+  color: var(--md-primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--md-primary) 40%, transparent);
+  text-underline-offset: 4px;
+  transition: color 90ms ease-out, text-decoration-color 90ms ease-out;
+}
+
+.prose-archival a:hover {
+  color: var(--md-accent);
+  text-decoration-color: var(--md-accent);
+}
+
+.prose-archival strong {
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.prose-archival ul {
+  list-style-type: disc;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prose-archival ol {
+  list-style-type: decimal;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prose-archival li {
+  text-wrap: pretty;
+}
+
+.prose-archival :not(pre) > code {
+  font-family: var(--sys-font-label);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--md-outline-variant);
+  background-color: var(--md-surface-container-low);
+  color: var(--md-primary);
+  overflow-wrap: anywhere;
+}
+
+.prose-archival blockquote {
+  margin: 20px 0;
+  border-left: 2px solid var(--md-accent);
+  padding: 8px 16px;
+  background-color: var(--md-surface-container-low);
+  border-radius: 2px;
+  color: var(--md-on-surface-variant);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.prose-archival blockquote p {
+  margin: 0;
+}
+
+.prose-archival img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 20px auto;
+  border-radius: 4px;
+  border: 1px solid var(--md-outline-variant);
+  background-color: var(--md-surface-container-lowest);
+}
+
+.prose-archival table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 22px;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose-archival th,
+.prose-archival td {
+  padding: 8px 12px;
+  border: 1px solid var(--md-outline-variant);
+  text-align: left;
+}
+
+.prose-archival th {
+  background-color: var(--md-surface-container-low);
+  font-family: var(--sys-font-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.prose-archival .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 0;
+}

@@ -1,0 +1,314 @@
+---
+import Footer from '../components/Footer.astro';
+import TopStrip from '../components/TopStrip.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES, SITE } from '../lib/design-tokens';
+import {
+  estimateReadingMinutes,
+  formatDateFull,
+  formatDateShort,
+  getCategoryLabel,
+  getPublishedPosts,
+  toTwoDigitParts,
+} from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const latestPost = posts[0];
+const totalCount = posts.length;
+const latestIndexLabel = `INDEX #${String(totalCount).padStart(3, '0')}`;
+
+const filterItems = [
+  { key: 'all', code: '01', label: '全部' },
+  { key: 'tech', code: CATEGORIES.tech.index, label: CATEGORIES.tech.label },
+  { key: 'culture', code: CATEGORIES.culture.index, label: CATEGORIES.culture.label },
+  { key: 'daily', code: CATEGORIES.daily.index, label: CATEGORIES.daily.label },
+] as const;
+---
+
+<BaseLayout title={SITE.title} description={SITE.description} canonicalPath="/">
+  <TopStrip />
+
+  <div class="max-w-5xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex-1 flex flex-col gap-gutter-xl md:gap-section">
+    <!-- Masthead & Navigation -->
+    <header class="flex flex-col gap-gutter-md md:gap-gutter-lg border-b border-outline-variant pb-gutter-md md:pb-gutter-lg">
+      <div class="flex flex-col-reverse md:flex-row md:items-start md:justify-between gap-gutter-md md:gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            {SITE.title}
+          </h1>
+          <p class="font-body text-body-md md:text-body-lg text-on-surface-variant max-w-prose text-pretty">
+            {SITE.subtitle}
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between md:justify-end gap-gutter-md md:pt-gutter-sm shrink-0">
+          <nav aria-label="主导航" class="flex items-center gap-gutter-md md:gap-gutter-lg">
+            <a
+              href="/"
+              aria-current="page"
+              class="font-label text-label-lg text-primary border-b-2 border-primary pb-gutter-xs"
+            >
+              文章
+            </a>
+            <a
+              href="/tags/"
+              class="font-label text-label-lg text-on-surface-variant hover:text-on-surface pb-gutter-xs transition-colors duration-state-change"
+            >
+              标签
+            </a>
+            <a
+              href="/about/"
+              class="font-label text-label-lg text-on-surface-variant hover:text-on-surface pb-gutter-xs transition-colors duration-state-change"
+            >
+              关于
+            </a>
+            <a
+              href="/lab/"
+              class="font-label text-label-lg text-on-surface-variant hover:text-on-surface pb-gutter-xs transition-colors duration-state-change"
+            >
+              实验室
+            </a>
+          </nav>
+
+          <div class="flex items-center gap-gutter-xs">
+            <button
+              type="button"
+              data-theme-toggle
+              aria-label="切换亮暗模式 (快捷键 T)"
+              title="切换亮暗模式 (T)"
+              class="keycap inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="8"></circle>
+                <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"></path>
+              </svg>
+            </button>
+
+            <a
+              href="/rss.xml"
+              aria-label="订阅 RSS"
+              title="订阅 RSS"
+              class="keycap inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 11a9 9 0 0 1 9 9"></path>
+                <path d="M4 4a16 16 0 0 1 16 16"></path>
+                <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mechanical Keycap Topic Filter Bar -->
+      <div class="flex flex-wrap items-center gap-gutter-xs md:gap-gutter-sm" role="group" aria-label="文章分类筛选">
+        {
+          filterItems.map((item, idx) => {
+            const isSelected = idx === 0;
+            return (
+              <button
+                type="button"
+                data-filter={item.key}
+                aria-pressed={isSelected ? 'true' : 'false'}
+                class:list={[
+                  'filter-chip keycap inline-flex items-center gap-gutter-xs px-gutter-sm md:px-gutter-md py-gutter-xs rounded border font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer',
+                  isSelected
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-surface-container-low text-on-surface border-outline-variant hover:bg-surface-container',
+                ]}
+              >
+                <span>[{item.code}] {item.label}</span>
+              </button>
+            );
+          })
+        }
+      </div>
+    </header>
+
+    <main id="articles" class="flex flex-col gap-gutter-xl md:gap-section">
+      {/* Featured Latest Essay Hero Block */}
+      {
+        latestPost && (
+          <section aria-label="最新文章">
+            <article class="w-full rounded bg-surface-container-low p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-sm md:gap-gutter-md">
+              <header class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm md:gap-gutter-md">
+                  <p class="font-label text-label-md text-secondary tabular-nums">
+                    LATEST · {formatDateFull(latestPost.data.date)} · {estimateReadingMinutes(latestPost.body ?? '')} min · {getCategoryLabel(latestPost.data.category)}
+                  </p>
+                  <svg
+                    class="w-4 h-4 text-accent shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"></path>
+                  </svg>
+                </div>
+
+                <h2 class="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance">
+                  <a href={`/posts/${latestPost.id}/`} class="hover:text-primary transition-colors duration-state-change">
+                    {latestPost.data.title}
+                  </a>
+                </h2>
+              </header>
+
+              {latestPost.data.summary && (
+                <div>
+                  <p class="font-body text-body-md md:text-body-lg text-on-surface-variant max-w-prose text-pretty">
+                    {latestPost.data.summary}
+                  </p>
+                </div>
+              )}
+
+              <footer class="pt-gutter-xs flex items-center justify-between md:justify-start gap-gutter-sm md:gap-gutter-md">
+                <a
+                  href={`/posts/${latestPost.id}/`}
+                  class="keycap inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary border border-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <span>阅读全文</span>
+                </a>
+                <span class="hidden md:inline font-label text-label-md text-on-surface-variant tabular-nums">
+                  {latestIndexLabel}
+                </span>
+                <span class="md:hidden font-label text-label-md text-on-surface-variant tabular-nums">
+                  {estimateReadingMinutes(latestPost.body ?? '')} min
+                </span>
+              </footer>
+            </article>
+          </section>
+        )
+      }
+
+      <!-- Single-Column Archive Index -->
+      <section aria-label="全部文章" class="flex flex-col gap-gutter-md md:gap-gutter-lg">
+        <div class="flex items-baseline justify-between border-b border-outline-variant pb-gutter-xs md:pb-gutter-sm">
+          <h2 class="font-headline text-title-md md:text-headline-md text-on-surface">全部文章</h2>
+          <span id="article-count" class="font-label text-label-md text-on-surface-variant tabular-nums">
+            共 {totalCount} 篇
+          </span>
+        </div>
+
+        <div class="flex flex-col">
+          {
+            posts.map((post, idx) => {
+              const num = toTwoDigitParts(idx + 1);
+              const readMins = estimateReadingMinutes(post.body ?? '');
+              const catLabel = getCategoryLabel(post.data.category);
+              return (
+                <a
+                  href={`/posts/${post.id}/`}
+                  data-category={post.data.category}
+                  class="article-row group flex items-start gap-gutter-sm md:gap-gutter-md py-gutter-md border-b border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-surface-container-low md:px-gutter-sm rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <span
+                    class="num-display font-title text-title-md text-secondary tabular-nums shrink-0 w-6 md:w-7"
+                    data-num-persian={num.persian}
+                    data-num-arabic={num.arabic}
+                    data-num-tibetan={num.tibetan}
+                    aria-hidden="true"
+                  />
+                  <div class="flex-1 min-w-0">
+                    <header class="flex items-baseline justify-between gap-gutter-sm md:gap-gutter-md mb-gutter-xs">
+                      <h3 class="font-title text-title-md text-on-surface group-hover:text-primary text-balance">
+                        {post.data.title}
+                      </h3>
+                      <span class="hidden md:inline font-label text-label-md text-on-surface-variant tabular-nums shrink-0">
+                        {formatDateFull(post.data.date)}
+                      </span>
+                      <span class="md:hidden font-label text-label-md text-on-surface-variant tabular-nums shrink-0">
+                        {formatDateShort(post.data.date)}
+                      </span>
+                    </header>
+                    <div class="flex flex-col gap-gutter-xs">
+                      {post.data.summary && (
+                        <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                          {post.data.summary}
+                        </p>
+                      )}
+                      <span class="font-label text-label-md text-secondary">
+                        {catLabel} · {readMins} min
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              );
+            })
+          }
+
+          <div
+            id="empty-filter-state"
+            class="hidden py-gutter-xl px-gutter-md border-b border-outline-variant text-center font-label text-label-md text-on-surface-variant"
+          >
+            暂无该分类归档 · NO ENTRIES YET
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <Footer contained={false} />
+  </div>
+
+  <script>
+    (function () {
+      const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-chip'));
+      const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('.article-row'));
+      const countEl = document.getElementById('article-count');
+      const emptyEl = document.getElementById('empty-filter-state');
+
+      const activeClasses = ['bg-primary', 'text-on-primary', 'border-primary'];
+      const idleClasses = ['bg-surface-container-low', 'text-on-surface', 'border-outline-variant', 'hover:bg-surface-container'];
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const selected = chip.getAttribute('data-filter') ?? 'all';
+
+          chips.forEach((c) => {
+            const isTarget = c === chip;
+            c.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
+            if (isTarget) {
+              c.classList.remove(...idleClasses);
+              c.classList.add(...activeClasses);
+            } else {
+              c.classList.remove(...activeClasses);
+              c.classList.add(...idleClasses);
+            }
+          });
+
+          let visibleCount = 0;
+          rows.forEach((row) => {
+            const cat = row.getAttribute('data-category');
+            const show = selected === 'all' || cat === selected;
+            row.classList.toggle('hidden', !show);
+            if (show) visibleCount += 1;
+          });
+
+          if (countEl) {
+            countEl.textContent = `共 ${visibleCount} 篇`;
+          }
+          if (emptyEl) {
+            emptyEl.classList.toggle('hidden', visibleCount > 0);
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

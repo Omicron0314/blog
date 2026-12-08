@@ -1,0 +1,255 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  dateStr: string;
+  readingMinutes: number;
+  categoryLabel: string;
+}
+
+const { headings, dateStr, readingMinutes, categoryLabel } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const totalSections = Math.max(1, tocHeadings.length);
+const pad2 = (n: number) => String(n).padStart(2, '0');
+---
+
+{/* Mobile Compact Collapsible TOC */}
+{
+  tocHeadings.length > 0 && (
+    <details class="md:hidden rounded bg-surface-container-low border border-outline-variant p-gutter-sm">
+      <summary class="font-label text-label-md text-on-surface cursor-pointer flex items-center justify-between list-none">
+        <span>目录 · {tocHeadings.length} 节</span>
+        <svg
+          class="w-4 h-4 text-on-surface-variant"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </summary>
+      <nav aria-label="文章目录" class="mt-gutter-sm pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+        {tocHeadings.map((h, idx) => (
+          <a
+            href={`#${h.slug}`}
+            class:list={[
+              'font-body text-body-md transition-colors duration-state-change',
+              idx === 0 ? 'text-primary' : 'text-on-surface-variant hover:text-primary',
+              h.depth === 3 ? 'pl-gutter-md' : '',
+            ]}
+          >
+            {h.depth === 2 ? `${pad2(idx + 1)} · ${h.text}` : h.text}
+          </a>
+        ))}
+      </nav>
+    </details>
+  )
+}
+
+{/* Desktop Left Sticky Reading Ruler + TOC */}
+<aside
+  aria-label="阅读标尺与目录"
+  class="hidden md:flex md:col-span-4 md:sticky md:top-gutter-lg pr-gutter-md flex-col gap-gutter-lg"
+>
+  <div class="border-t border-b border-outline-variant py-gutter-md flex items-start gap-gutter-sm">
+    <svg
+      id="reading-ruler-svg"
+      role="slider"
+      tabindex="0"
+      aria-label="阅读进度"
+      aria-orientation="vertical"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      class="w-4 h-20 shrink-0 text-primary mt-0.5 cursor-ns-resize select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      viewBox="0 0 16 80"
+      fill="none"
+    >
+      <line x1="1" y1="2" x2="1" y2="78" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"></line>
+      <line x1="1" y1="4" x2="6" y2="4" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"></line>
+      <line x1="1" y1="12" x2="5" y2="12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"></line>
+      <line x1="1" y1="20" x2="6" y2="20" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"></line>
+      <line x1="1" y1="28" x2="6" y2="28" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"></line>
+      <line x1="1" y1="36" x2="5" y2="36" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"></line>
+      <line x1="1" y1="44" x2="6" y2="44" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"></line>
+      <line x1="1" y1="52" x2="5" y2="52" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"></line>
+      <line x1="1" y1="60" x2="6" y2="60" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"></line>
+      <line x1="1" y1="68" x2="5" y2="68" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"></line>
+      <line x1="1" y1="76" x2="6" y2="76" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"></line>
+      <line id="ruler-needle" x1="1" y1="4" x2="12" y2="4" stroke="currentColor" stroke-width="1.35"></line>
+      <circle id="ruler-dot" cx="13" cy="4" r="2" fill="currentColor"></circle>
+    </svg>
+
+    <div class="flex flex-col gap-gutter-xs">
+      <span id="reading-position" class="font-label text-label-md text-primary tabular-nums">
+        01 / {pad2(totalSections)} · 0%
+      </span>
+      <span class="font-label text-label-md text-on-surface-variant tabular-nums">{dateStr}</span>
+      <span class="font-label text-label-md text-on-surface-variant tabular-nums">
+        约 {readingMinutes} 分钟
+      </span>
+      <div class="pt-gutter-xs">
+        <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full border border-outline-variant bg-surface-container-low font-label text-label-md text-on-surface-variant">
+          {categoryLabel}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  {
+    tocHeadings.length > 0 && (
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-lg text-on-surface pb-gutter-xs">目录</span>
+        <nav aria-label="文章目录" class="flex flex-col border-t border-outline-variant max-h-[60vh] overflow-y-auto">
+          {tocHeadings.map((h) => (
+            <a
+              href={`#${h.slug}`}
+              data-toc-link={h.slug}
+              class:list={[
+                'toc-link block py-gutter-sm border-b border-outline-variant font-body text-body-md text-on-surface-variant hover:text-primary transition-colors duration-state-change',
+                h.depth === 3 ? 'pl-gutter-md pr-gutter-sm' : 'px-gutter-sm',
+              ]}
+            >
+              {h.text}
+            </a>
+          ))}
+        </nav>
+      </div>
+    )
+  }
+</aside>
+
+<script>
+  (function () {
+    const article = document.getElementById('reading-article');
+    const rulerSvg = document.getElementById('reading-ruler-svg');
+    const needle = document.getElementById('ruler-needle');
+    const dot = document.getElementById('ruler-dot');
+    const posEl = document.getElementById('reading-position');
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+
+    if (!article || !rulerSvg || !needle || !dot || !posEl) return;
+
+    const sectionSlugs = tocLinks
+      .map((el) => el.getAttribute('data-toc-link'))
+      .filter((s): s is string => Boolean(s));
+    const sectionEls = sectionSlugs
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => el !== null);
+
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    const pad2 = (n: number) => String(Math.max(1, n)).padStart(2, '0');
+    let rafPending = false;
+    let activeSlug = '';
+
+    function getBounds() {
+      const rect = article!.getBoundingClientRect();
+      const start = Math.max(0, window.scrollY + rect.top - 32);
+      const end = Math.min(
+        document.documentElement.scrollHeight - window.innerHeight,
+        window.scrollY + rect.bottom - window.innerHeight,
+      );
+      return { start, end };
+    }
+
+    function update() {
+      rafPending = false;
+      const { start, end } = getBounds();
+      const progress = end > start ? clamp((window.scrollY - start) / (end - start)) : 1;
+      const pct = Math.round(progress * 100);
+      const y = (4 + progress * 72).toFixed(1);
+
+      needle!.setAttribute('y1', y);
+      needle!.setAttribute('y2', y);
+      dot!.setAttribute('cy', y);
+      rulerSvg!.setAttribute('aria-valuenow', String(pct));
+
+      let activeIdx = 0;
+      if (sectionEls.length > 0) {
+        const threshold = Math.min(180, window.innerHeight * 0.32);
+        for (let i = 0; i < sectionEls.length; i += 1) {
+          if (sectionEls[i].getBoundingClientRect().top <= threshold) {
+            activeIdx = i;
+          }
+        }
+        if (progress >= 0.995) {
+          activeIdx = sectionEls.length - 1;
+        }
+        const nextSlug = sectionEls[activeIdx]?.id ?? '';
+        if (nextSlug !== activeSlug) {
+          activeSlug = nextSlug;
+          for (const link of tocLinks) {
+            const isCurrent = link.getAttribute('data-toc-link') === activeSlug;
+            link.classList.toggle('border-l-2', isCurrent);
+            link.classList.toggle('border-l-primary', isCurrent);
+            link.classList.toggle('bg-surface-container-low', isCurrent);
+            link.classList.toggle('text-primary', isCurrent);
+            link.classList.toggle('text-on-surface-variant', !isCurrent);
+          }
+        }
+      }
+
+      const total = Math.max(1, sectionEls.length);
+      posEl!.textContent = `${pad2(activeIdx + 1)} / ${pad2(total)} · ${pct}%`;
+    }
+
+    function schedule() {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(update);
+      }
+    }
+
+    function seek(ratio: number) {
+      const { start, end } = getBounds();
+      if (end > start) {
+        window.scrollTo({ top: start + clamp(ratio) * (end - start), behavior: 'instant' });
+      }
+    }
+
+    let dragging = false;
+    rulerSvg.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      dragging = true;
+      rulerSvg.setPointerCapture(e.pointerId);
+      const rect = rulerSvg.getBoundingClientRect();
+      seek((e.clientY - rect.top) / rect.height);
+    });
+    rulerSvg.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const rect = rulerSvg.getBoundingClientRect();
+      seek((e.clientY - rect.top) / rect.height);
+    });
+    rulerSvg.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+    rulerSvg.addEventListener('lostpointercapture', () => {
+      dragging = false;
+    });
+    rulerSvg.addEventListener('keydown', (e) => {
+      const cur = Number(rulerSvg.getAttribute('aria-valuenow') ?? '0') / 100;
+      const next =
+        e.key === 'ArrowDown'
+          ? cur + 0.08
+          : e.key === 'ArrowUp'
+            ? cur - 0.08
+            : e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? 1
+                : null;
+      if (next !== null) {
+        e.preventDefault();
+        seek(next);
+      }
+    });
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    new ResizeObserver(schedule).observe(article);
+    update();
+  })();
+</script>

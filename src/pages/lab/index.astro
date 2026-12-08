@@ -1,0 +1,590 @@
+---
+import katex from 'katex';
+import Footer from '../../components/Footer.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PALETTE_OPTIONS, SITE, TYPO_OPTIONS } from '../../lib/design-tokens';
+
+const eulerMathHtml = katex.renderToString(
+  String.raw`e^{i\pi} + 1 = 0 \qquad \int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi}`,
+  { displayMode: true, throwOnError: false },
+);
+
+const swatchTokens = [
+  { varName: '--md-surface', label: 'Surface', textVar: '--md-on-surface' },
+  { varName: '--md-surface-container-low', label: 'Container Low', textVar: '--md-on-surface' },
+  { varName: '--md-surface-container', label: 'Container', textVar: '--md-on-surface' },
+  { varName: '--md-primary', label: 'Primary', textVar: '--md-on-primary' },
+  { varName: '--md-secondary', label: 'Secondary', textVar: '--md-on-secondary' },
+  { varName: '--md-accent', label: 'Accent', textVar: '--md-on-primary' },
+  { varName: '--md-outline-variant', label: 'Outline Var', textVar: '--md-on-surface' },
+  { varName: '--md-on-surface', label: 'On Surface', textVar: '--md-surface' },
+];
+
+const testerKeys = [
+  { code: 'Escape', label: 'ESC', hint: '测试' },
+  { code: '1', label: '1', hint: '全部' },
+  { code: '2', label: '2', hint: '技术' },
+  { code: '3', label: '3', hint: '文化' },
+  { code: '4', label: '4', hint: '日常' },
+  { code: 't', label: 'T', hint: '明暗' },
+  { code: 'g', label: 'G', hint: '顶页' },
+];
+---
+
+<BaseLayout
+  title={`设计实验室 — ${SITE.title}`}
+  description="丝路矿物色 × M3 表面色阶 × 80s 打字机交互设计语言实验室"
+  canonicalPath="/lab/"
+>
+  <SiteHeader active="lab" />
+
+  <main class="max-w-5xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-section flex-1 flex flex-col gap-gutter-xl">
+    <!-- Lab Masthead -->
+    <header class="flex flex-col gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span class="font-label text-label-md text-secondary tabular-nums">
+          DESIGN LABORATORY · M3 × SILK ROAD × 1984
+        </span>
+        <span
+          id="lab-sync-status"
+          class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary"
+        >
+          <span class="w-2 h-2 rounded-full bg-accent inline-block"></span>
+          <span>已实时同步至全站预览</span>
+        </span>
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-title text-headline-md md:text-headline-lg text-on-surface">
+            设计语言实验室
+          </h1>
+          <p class="font-body text-body-md md:text-body-lg text-on-surface-variant max-w-prose">
+            在保留极简单栏秩序的前提下，实时调试丝路矿物配色、M3 表面阶梯、字体排印、机械键帽触感与数字脚本。所有改动均写入本地偏好并即时生效于全站。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+          <button
+            type="button"
+            id="lab-reset-btn"
+            class="keycap inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-md hover:bg-surface-container cursor-pointer"
+          >
+            重置为 Stitch 原稿
+          </button>
+          <button
+            type="button"
+            id="lab-export-btn"
+            class="keycap inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary border border-primary font-label text-label-md hover:bg-primary-container cursor-pointer"
+          >
+            复制当前 CSS 变量 Token
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Control Workbench -->
+    <section aria-label="参数控制台" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+      <!-- Left: Palettes & Typography -->
+      <div class="lg:col-span-7 flex flex-col gap-gutter-lg rounded bg-surface-container-low border border-outline-variant p-gutter-md md:p-gutter-lg">
+        <!-- 1. Color Palette -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-baseline justify-between">
+            <span class="font-label text-label-lg text-on-surface">01 / 色彩预设（丝路矿物 × 80s 终端）</span>
+            <span class="font-label text-label-sm text-on-surface-variant">palette</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            {PALETTE_OPTIONS.map((opt) => (
+              <button
+                type="button"
+                data-pref-group="palette"
+                data-pref-value={opt.id}
+                class="lab-opt-btn keycap flex flex-col items-start gap-gutter-xs p-gutter-sm rounded border border-outline-variant bg-surface text-left hover:bg-surface-container cursor-pointer"
+              >
+                <span class="font-label text-label-lg text-on-surface">{opt.label}</span>
+                <span class="font-label text-label-sm text-on-surface-variant">{opt.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- 2. Typography -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <div class="flex items-baseline justify-between">
+            <span class="font-label text-label-lg text-on-surface">02 / 排版与字体阶梯</span>
+            <span class="font-label text-label-sm text-on-surface-variant">typo</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            {TYPO_OPTIONS.map((opt) => (
+              <button
+                type="button"
+                data-pref-group="typo"
+                data-pref-value={opt.id}
+                class="lab-opt-btn keycap flex flex-col items-start gap-gutter-xs p-gutter-sm rounded border border-outline-variant bg-surface text-left hover:bg-surface-container cursor-pointer"
+              >
+                <span class="font-label text-label-lg text-on-surface">{opt.label}</span>
+                <span class="font-label text-label-sm text-on-surface-variant">{opt.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Surface, Keycap, Texture, Numerals, Motif -->
+      <div class="lg:col-span-5 flex flex-col gap-gutter-md rounded bg-surface-container-low border border-outline-variant p-gutter-md md:p-gutter-lg">
+        <!-- 3. Surface Mode -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-on-surface">03 / M3 表面模式</span>
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            <button
+              type="button"
+              data-pref-group="theme"
+              data-pref-value="light"
+              class="lab-opt-btn keycap px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              浅色古纸 (Light)
+            </button>
+            <button
+              type="button"
+              data-pref-group="theme"
+              data-pref-value="dark"
+              class="lab-opt-btn keycap px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              暗夜矿墨 (Dark)
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Keycap Depth & Sound -->
+        <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-lg text-on-surface">04 / 键帽斜角与轴体音效</span>
+            <button
+              type="button"
+              data-pref-group="sound"
+              data-pref-toggle="true"
+              class="lab-sound-btn keycap px-gutter-sm py-0.5 rounded border border-outline-variant bg-surface font-label text-label-sm cursor-pointer"
+            >
+              音效: 关
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button
+              type="button"
+              data-pref-group="keycap"
+              data-pref-value="flat"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              平薄 1px
+            </button>
+            <button
+              type="button"
+              data-pref-group="keycap"
+              data-pref-value="stitch"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              经典 2px
+            </button>
+            <button
+              type="button"
+              data-pref-group="keycap"
+              data-pref-value="sa"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              SA 球帽 3px
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Paper Texture -->
+        <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+          <span class="font-label text-label-lg text-on-surface">05 / 纸面肌理</span>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button
+              type="button"
+              data-pref-group="texture"
+              data-pref-value="plain"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              纯净纸面
+            </button>
+            <button
+              type="button"
+              data-pref-group="texture"
+              data-pref-value="grid"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              24px 方格纸
+            </button>
+            <button
+              type="button"
+              data-pref-group="texture"
+              data-pref-value="grain"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              细微纸纹
+            </button>
+          </div>
+        </div>
+
+        <!-- 6. Numerals -->
+        <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+          <span class="font-label text-label-lg text-on-surface">06 / 列表编号数字</span>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button
+              type="button"
+              data-pref-group="numerals"
+              data-pref-value="persian"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              波斯 ۰۱
+            </button>
+            <button
+              type="button"
+              data-pref-group="numerals"
+              data-pref-value="arabic"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              阿拉伯 01
+            </button>
+            <button
+              type="button"
+              data-pref-group="numerals"
+              data-pref-value="tibetan"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              藏文 ༠༡
+            </button>
+          </div>
+        </div>
+
+        <!-- 7. Geometric Motif -->
+        <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+          <span class="font-label text-label-lg text-on-surface">07 / 章节分隔纹饰</span>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button
+              type="button"
+              data-pref-group="motif"
+              data-pref-value="persian"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              波斯八角星
+            </button>
+            <button
+              type="button"
+              data-pref-group="motif"
+              data-pref-value="tibetan"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              藏式双菱
+            </button>
+            <button
+              type="button"
+              data-pref-group="motif"
+              data-pref-value="fourpoint"
+              class="lab-opt-btn keycap px-gutter-xs py-gutter-xs rounded border border-outline-variant bg-surface font-label text-label-md cursor-pointer"
+            >
+              极简四芒星
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mechanical Switch Tester -->
+    <section aria-label="机械键帽实体测试区" class="rounded bg-surface-container-low border border-outline-variant p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-sm">
+      <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+        <h2 class="font-label text-label-lg text-on-surface">KEYCAP SWITCH TESTER · 敲击实体键盘测试手感</h2>
+        <span id="last-key-readout" class="font-label text-label-md text-secondary tabular-nums">
+          等待按键... (支持 T 切暗色 / G 回顶部)
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+        {testerKeys.map((k) => (
+          <button
+            type="button"
+            data-tester-key={k.code}
+            class="tester-key keycap min-w-[60px] px-gutter-md py-gutter-sm rounded bg-surface-container-lowest border border-outline-variant flex flex-col items-center gap-0.5 cursor-pointer"
+          >
+            <span class="font-label text-label-lg text-on-surface font-semibold">{k.label}</span>
+            <span class="font-label text-label-sm text-secondary">{k.hint}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <!-- Live M3 Token Swatch Matrix -->
+    <section aria-label="M3 Token 实时色卡" class="flex flex-col gap-gutter-md">
+      <div class="flex items-baseline justify-between border-b border-outline-variant pb-gutter-xs">
+        <h2 class="font-headline text-headline-md text-on-surface">M3 语义色阶矩阵</h2>
+        <span class="font-label text-label-md text-on-surface-variant">LIVE COMPUTED TOKENS</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+        {swatchTokens.map((sw) => (
+          <div
+            class="swatch-card rounded border border-outline-variant p-gutter-sm flex flex-col justify-between gap-gutter-md min-h-[82px]"
+            data-swatch-var={sw.varName}
+            style={`background-color: var(${sw.varName}); color: var(${sw.textVar});`}
+          >
+            <span class="font-label text-label-md font-semibold">{sw.label}</span>
+            <span class="swatch-hex font-label text-label-sm opacity-90 tabular-nums uppercase">---</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Live Typography & Prose Specimen -->
+    <section aria-label="版式样张切片" class="flex flex-col gap-gutter-md">
+      <div class="flex items-baseline justify-between border-b border-outline-variant pb-gutter-xs">
+        <h2 class="font-headline text-headline-md text-on-surface">版式与正文样张切片</h2>
+        <span class="font-label text-label-md text-secondary">SPECIMEN SHEET</span>
+      </div>
+
+      <div class="rounded bg-surface border border-outline-variant p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Sample Article Index Row -->
+        <div class="flex items-start gap-gutter-md pb-gutter-md border-b border-outline-variant">
+          <span
+            class="num-display font-title text-title-md text-secondary tabular-nums shrink-0 w-7"
+            data-num-persian="۰۱"
+            data-num-arabic="01"
+            data-num-tibetan="༠༡"
+            aria-hidden="true"
+          />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-gutter-md mb-gutter-xs">
+              <h3 class="font-title text-title-md text-on-surface">波斯细密画与八角星几何中的秩序感</h3>
+              <span class="font-label text-label-md text-on-surface-variant tabular-nums shrink-0">2026.12.08</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant">
+              从伊斯法罕穹顶的 1px 几何切分，到 80 年代 IBM Selectric 打字机的等宽铅字节奏。
+            </p>
+          </div>
+        </div>
+
+        <!-- Sample Prose Body -->
+        <div class="prose-archival max-w-prose">
+          <h2>丝路秩序与极简网格</h2>
+          <p>
+            好的技术博客应当像一本安静的纸面手札：用 <code>M3 Surface</code> 阶梯区分阅读层与工具层，让长文保留呼吸感与可预测的基线对齐。
+          </p>
+
+          <div class="persian-divider py-gutter-sm flex items-center gap-gutter-md text-secondary" aria-hidden="true">
+            <div class="h-px flex-1 bg-outline-variant"></div>
+            <svg class="w-4 h-4 shrink-0 motif-icon motif-persian" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="6" y="6" width="12" height="12"></rect>
+              <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)"></rect>
+            </svg>
+            <svg class="w-5 h-4 shrink-0 motif-icon motif-tibetan" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.4">
+              <rect x="3" y="5" width="10" height="10" transform="rotate(45 8 10)"></rect>
+              <rect x="15" y="5" width="10" height="10" transform="rotate(45 20 10)"></rect>
+              <circle cx="14" cy="10" r="1.5" fill="currentColor"></circle>
+            </svg>
+            <svg class="w-4 h-4 shrink-0 motif-icon motif-fourpoint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"></path>
+            </svg>
+            <div class="h-px flex-1 bg-outline-variant"></div>
+          </div>
+
+          <h2>数学公式与打字机代码框</h2>
+          <div set:html={eulerMathHtml} />
+
+          <div class="code-frame rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant">WRANGLER.TOML</span>
+              <button
+                type="button"
+                data-copy-code="true"
+                class="code-copy-btn keycap inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-surface-container text-secondary border border-outline-variant font-label text-label-sm cursor-pointer hover:text-primary"
+              >
+                COPY
+              </button>
+            </div>
+            <pre class="font-label text-label-md text-on-surface overflow-x-auto leading-relaxed"><code>name = "omicron-blog"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"</code></pre>
+          </div>
+
+          <blockquote>
+            <p>「排版不是为了装饰文字，而是为了替读者建立一种安静、可预测的呼吸节奏——就像 80 年代打字机纸页上均匀落下的铅字。」</p>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <script>
+    (function () {
+      const api = (window as unknown as {
+        __omicronDesign?: {
+          readPrefs: () => Record<string, string>;
+          savePrefs: (p: Record<string, string>) => void;
+          playKeyClick: () => void;
+          defaults: Record<string, string>;
+        };
+      }).__omicronDesign;
+
+      if (!api) return;
+
+      const optButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.lab-opt-btn'));
+      const soundBtn = document.querySelector<HTMLButtonElement>('.lab-sound-btn');
+      const resetBtn = document.getElementById('lab-reset-btn');
+      const exportBtn = document.getElementById('lab-export-btn');
+      const swatches = Array.from(document.querySelectorAll<HTMLElement>('.swatch-card'));
+      const testerButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tester-key'));
+      const readoutEl = document.getElementById('last-key-readout');
+
+      function rgbToHex(val: string): string {
+        const trimmed = val.trim();
+        if (trimmed.startsWith('#')) return trimmed.toUpperCase();
+        const m = trimmed.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+        if (!m) return trimmed;
+        return (
+          '#' +
+          [m[1], m[2], m[3]]
+            .map((x) => Number(x).toString(16).padStart(2, '0'))
+            .join('')
+            .toUpperCase()
+        );
+      }
+
+      function syncUI() {
+        const prefs = api!.readPrefs();
+
+        optButtons.forEach((btn) => {
+          const group = btn.getAttribute('data-pref-group');
+          const value = btn.getAttribute('data-pref-value');
+          const isSelected = Boolean(group && value && prefs[group] === value);
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          btn.classList.toggle('border-primary', isSelected);
+          btn.classList.toggle('bg-primary', isSelected);
+          btn.classList.toggle('text-on-primary', isSelected);
+          btn.classList.toggle('bg-surface', !isSelected);
+          btn.classList.toggle('border-outline-variant', !isSelected);
+
+          const spans = btn.querySelectorAll('span');
+          spans.forEach((s, idx) => {
+            if (isSelected) {
+              s.classList.add('text-on-primary');
+              s.classList.remove('text-on-surface', 'text-on-surface-variant');
+            } else {
+              s.classList.remove('text-on-primary');
+              s.classList.add(idx === 0 ? 'text-on-surface' : 'text-on-surface-variant');
+            }
+          });
+        });
+
+        if (soundBtn) {
+          const isOn = prefs.sound === 'on';
+          soundBtn.textContent = isOn ? '音效: 开' : '音效: 关';
+          soundBtn.classList.toggle('bg-primary', isOn);
+          soundBtn.classList.toggle('text-on-primary', isOn);
+          soundBtn.classList.toggle('border-primary', isOn);
+        }
+
+        const styles = getComputedStyle(document.documentElement);
+        swatches.forEach((card) => {
+          const varName = card.getAttribute('data-swatch-var');
+          const hexEl = card.querySelector('.swatch-hex');
+          if (!varName || !hexEl) return;
+          const rawVal = styles.getPropertyValue(varName);
+          hexEl.textContent = `${varName.replace('--md-', '')} · ${rgbToHex(rawVal)}`;
+        });
+      }
+
+      optButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = btn.getAttribute('data-pref-group');
+          const value = btn.getAttribute('data-pref-value');
+          if (!group || !value) return;
+          const prefs = api!.readPrefs();
+          prefs[group] = value;
+          api!.savePrefs(prefs);
+          syncUI();
+        });
+      });
+
+      soundBtn?.addEventListener('click', () => {
+        const prefs = api!.readPrefs();
+        prefs.sound = prefs.sound === 'on' ? 'off' : 'on';
+        api!.savePrefs(prefs);
+        if (prefs.sound === 'on') api!.playKeyClick();
+        syncUI();
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        api!.savePrefs(Object.assign({}, api!.defaults));
+        syncUI();
+      });
+
+      exportBtn?.addEventListener('click', () => {
+        const styles = getComputedStyle(document.documentElement);
+        const tokenNames = [
+          '--md-accent',
+          '--md-primary',
+          '--md-on-primary',
+          '--md-primary-container',
+          '--md-secondary',
+          '--md-surface',
+          '--md-surface-container-low',
+          '--md-surface-container',
+          '--md-on-surface',
+          '--md-on-surface-variant',
+          '--md-outline-variant',
+          '--sys-font-display',
+          '--sys-font-title',
+          '--sys-font-body',
+          '--sys-font-label',
+        ];
+        const lines = tokenNames.map((n) => `  ${n}: ${styles.getPropertyValue(n).trim()};`);
+        const prefs = api!.readPrefs();
+        const cssOut = `/* palette=${prefs.palette} theme=${prefs.theme} typo=${prefs.typo} texture=${prefs.texture} keycap=${prefs.keycap} */\n:root {\n${lines.join('\n')}\n}`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(cssOut).then(() => {
+            const orig = exportBtn.textContent;
+            exportBtn.textContent = '已复制 CSS Token ✓';
+            setTimeout(() => {
+              exportBtn.textContent = orig;
+            }, 1600);
+          });
+        }
+      });
+
+      function flashTesterKey(keyName: string) {
+        const normalized = keyName.length === 1 ? keyName.toLowerCase() : keyName;
+        const match = testerButtons.find((b) => b.getAttribute('data-tester-key') === normalized);
+        if (match) {
+          match.classList.add('is-pressed', 'border-primary', 'bg-surface-container');
+          setTimeout(() => {
+            match.classList.remove('is-pressed', 'border-primary', 'bg-surface-container');
+          }, 160);
+        }
+        if (readoutEl) {
+          readoutEl.textContent = `KEY PRESS: [${keyName.toUpperCase()}]`;
+        }
+      }
+
+      testerButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-tester-key') ?? '';
+          flashTesterKey(code);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        flashTesterKey(e.key);
+      });
+
+      window.addEventListener('omicron:prefs-change', syncUI);
+      syncUI();
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+import PersianStarIcon from './PersianStarIcon.astro';
+
+interface Props {
+  contained?: boolean;
+}
+
+const { contained = true } = Astro.props;
+---
+
+<footer
+  class:list={[
+    'mt-auto border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md',
+    contained
+      ? 'max-w-5xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-md md:py-gutter-lg'
+      : 'pt-gutter-md md:pt-gutter-lg',
+  ]}
+>
+  <div class="flex items-center gap-gutter-xs md:gap-gutter-sm">
+    <PersianStarIcon class="w-4 h-4 text-primary shrink-0" withCenterDot={false} strokeWidth="1.5" />
+    <span class="font-label text-label-md text-on-surface-variant">
+      © 2026 白令白 (Omicron0314)
+    </span>
+  </div>
+
+  <div class="flex items-center gap-gutter-md font-label text-label-md text-on-surface-variant">
+    <span class="hidden sm:inline tabular-nums">[T] 主题 · [G] 顶页</span>
+    <a href="/lab/" class="hover:text-primary transition-colors duration-state-change">设计实验室</a>
+    <a href="/rss.xml" class="hover:text-primary transition-colors duration-state-change">RSS</a>
+  </div>
+</footer>

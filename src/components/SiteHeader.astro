@@ -1,0 +1,97 @@
+---
+import { SITE } from '../lib/design-tokens';
+import PersianStarIcon from './PersianStarIcon.astro';
+
+interface Props {
+  active?: 'home' | 'tags' | 'about' | 'lab';
+}
+
+const { active = 'home' } = Astro.props;
+
+const navItems = [
+  { id: 'home', label: '首页', href: '/' },
+  { id: 'tags', label: '标签', href: '/tags/' },
+  { id: 'about', label: '关于', href: '/about/' },
+  { id: 'lab', label: '实验室', href: '/lab/' },
+] as const;
+---
+
+<header class="w-full border-b border-outline-variant bg-surface">
+  <div class="max-w-5xl mx-auto px-gutter-md md:px-page-margin py-gutter-sm md:py-gutter-md flex items-center justify-between gap-gutter-sm md:gap-gutter-lg">
+    <a
+      href="/"
+      class="flex items-center gap-gutter-xs md:gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change"
+    >
+      <PersianStarIcon class="w-4 h-4 md:w-5 md:h-5 text-primary shrink-0" strokeWidth="1.4" />
+      <span class="hidden md:inline font-title text-title-md text-on-surface">{SITE.title}</span>
+      <span class="md:hidden font-label text-label-lg text-on-surface">{SITE.shortTitle}</span>
+    </a>
+
+    <nav aria-label="主导航" class="flex items-center gap-gutter-md md:gap-gutter-lg">
+      {
+        navItems.map((item) => {
+          const isCurrent = active === item.id;
+          return (
+            <a
+              href={item.href}
+              aria-current={isCurrent ? 'page' : undefined}
+              class:list={[
+                'font-label text-label-md md:text-label-lg pb-0.5 md:pb-gutter-xs transition-colors duration-state-change whitespace-nowrap',
+                item.id === 'tags' ? 'hidden sm:inline-block' : '',
+                isCurrent
+                  ? 'text-primary border-b-2 border-primary'
+                  : 'text-on-surface-variant hover:text-on-surface',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+
+      <div class="flex items-center gap-gutter-xs">
+        <button
+          type="button"
+          data-theme-toggle
+          aria-label="切换亮暗模式 (快捷键 T)"
+          title="切换亮暗模式 (T)"
+          class="keycap inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
+        >
+          <svg
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="8"></circle>
+            <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </button>
+
+        <a
+          href="/rss.xml"
+          aria-label="订阅 RSS"
+          title="订阅 RSS"
+          class="keycap inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <svg
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 11a9 9 0 0 1 9 9"></path>
+            <path d="M4 4a16 16 0 0 1 16 16"></path>
+            <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>

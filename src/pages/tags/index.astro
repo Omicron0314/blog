@@ -1,0 +1,169 @@
+---
+import Footer from '../../components/Footer.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../lib/design-tokens';
+import {
+  estimateReadingMinutes,
+  formatDateFull,
+  getCategoryLabel,
+  getPublishedPosts,
+  toTwoDigitParts,
+} from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const tagCounts = new Map<string, number>();
+
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+
+const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => {
+  if (b[1] !== a[1]) return b[1] - a[1];
+  return a[0].localeCompare(b[0], 'zh-CN');
+});
+---
+
+<BaseLayout title={`标签归档 — ${SITE.title}`} description="按标签检索所有静态文章" canonicalPath="/tags/">
+  <SiteHeader active="tags" />
+
+  <main class="max-w-5xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-section flex-1 flex flex-col gap-gutter-xl">
+    <header class="flex flex-col gap-gutter-sm border-b border-outline-variant pb-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <span class="font-label text-label-md text-secondary">TAGS INDEX · {sortedTags.length} KEYS</span>
+        <span id="tag-match-count" class="font-label text-label-md text-on-surface-variant tabular-nums">
+          共 {posts.length} 篇
+        </span>
+      </div>
+      <h1 class="font-title text-headline-md md:text-headline-lg text-on-surface">标签索引</h1>
+      <p class="font-body text-body-md text-on-surface-variant max-w-prose">
+        点击任意机械键帽标签筛选相关归档；再次点击或选「全部」恢复完整列表。
+      </p>
+
+      <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs" role="group" aria-label="标签筛选">
+        <button
+          type="button"
+          data-tag-btn="__all__"
+          aria-pressed="true"
+          class="tag-chip keycap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-primary bg-primary text-on-primary font-label text-label-md cursor-pointer"
+        >
+          <span>[ALL]</span>
+          <span class="opacity-80">{posts.length}</span>
+        </button>
+
+        {sortedTags.map(([tag, count]) => (
+          <button
+            type="button"
+            data-tag-btn={tag}
+            aria-pressed="false"
+            class="tag-chip keycap inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container font-label text-label-md cursor-pointer"
+          >
+            <span>#{tag}</span>
+            <span class="text-secondary tabular-nums">{count}</span>
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <section aria-label="标签文章列表" class="flex flex-col">
+      {posts.map((post, idx) => {
+        const num = toTwoDigitParts(idx + 1);
+        const readMins = estimateReadingMinutes(post.body ?? '');
+        return (
+          <a
+            href={`/posts/${post.id}/`}
+            data-post-tags={JSON.stringify(post.data.tags)}
+            class="tag-post-row group flex items-start gap-gutter-sm md:gap-gutter-md py-gutter-md border-b border-outline-variant hover:bg-surface-container-low md:px-gutter-sm rounded-sm transition-colors duration-state-change"
+          >
+            <span
+              class="num-display font-title text-title-md text-secondary tabular-nums shrink-0 w-7"
+              data-num-persian={num.persian}
+              data-num-arabic={num.arabic}
+              data-num-tibetan={num.tibetan}
+              aria-hidden="true"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline justify-between gap-gutter-md mb-gutter-xs">
+                <h2 class="font-title text-title-md text-on-surface group-hover:text-primary text-balance">
+                  {post.data.title}
+                </h2>
+                <span class="font-label text-label-md text-on-surface-variant tabular-nums shrink-0">
+                  {formatDateFull(post.data.date)}
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-xs font-label text-label-md text-secondary">
+                <span>{getCategoryLabel(post.data.category)} · {readMins} min</span>
+                <span class="text-on-surface-variant">·</span>
+                {post.data.tags.map((t) => (
+                  <span class="text-on-surface-variant">#{t}</span>
+                ))}
+              </div>
+            </div>
+          </a>
+        );
+      })}
+    </section>
+  </main>
+
+  <Footer />
+
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tag-chip'));
+      const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('.tag-post-row'));
+      const countEl = document.getElementById('tag-match-count');
+
+      const activeCls = ['bg-primary', 'text-on-primary', 'border-primary'];
+      const idleCls = ['bg-surface-container-low', 'text-on-surface', 'border-outline-variant', 'hover:bg-surface-container'];
+
+      function applyTag(tag: string) {
+        buttons.forEach((btn) => {
+          const isMatch = (btn.getAttribute('data-tag-btn') ?? '__all__') === tag;
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+          if (isMatch) {
+            btn.classList.remove(...idleCls);
+            btn.classList.add(...activeCls);
+          } else {
+            btn.classList.remove(...activeCls);
+            btn.classList.add(...idleCls);
+          }
+        });
+
+        let visible = 0;
+        rows.forEach((row) => {
+          const postTags: string[] = JSON.parse(row.getAttribute('data-post-tags') ?? '[]');
+          const show = tag === '__all__' || postTags.includes(tag);
+          row.classList.toggle('hidden', !show);
+          if (show) visible += 1;
+        });
+
+        if (countEl) {
+          countEl.textContent = tag === '__all__' ? `共 ${visible} 篇` : `#${tag} · ${visible} 篇`;
+        }
+      }
+
+      const initialTag = new URLSearchParams(window.location.search).get('tag');
+      if (initialTag && buttons.some((b) => b.getAttribute('data-tag-btn') === initialTag)) {
+        applyTag(initialTag);
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.getAttribute('data-tag-btn') ?? '__all__';
+          const currentPressed = btn.getAttribute('aria-pressed') === 'true';
+          const next = currentPressed && tag !== '__all__' ? '__all__' : tag;
+          applyTag(next);
+          const url = new URL(window.location.href);
+          if (next === '__all__') {
+            url.searchParams.delete('tag');
+          } else {
+            url.searchParams.set('tag', next);
+          }
+          window.history.replaceState({}, '', url.toString());
+        });
+      });
+    })();
+  </script>
+</BaseLayout>
