@@ -3,7 +3,7 @@ title: 'freqtrade初体验'
 date: 2026-07-23
 summary: '在 AWS VPS 上通过 Docker 部署并初次运行 Freqtrade 量化交易框架的折腾记录。'
 category: tech
-tags: ['Freqtrade', 'Docker', 'AWS']
+tags: ['交易', '运维']
 image: /static/images/AWS.png
 draft: false
 ---

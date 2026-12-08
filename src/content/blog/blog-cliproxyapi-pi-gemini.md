@@ -3,7 +3,7 @@ title: 'CLIProxyAPI 实战：在 Pi 编程智能体中跑通 Antigravity 反代 
 date: 2026-09-21
 summary: '记录在本地 Pi Coding Agent 中接入 CLIProxyAPI 反代 Google Antigravity Gemini 的全过程：OAuth 流程、插件对接，以及思考强度锁死与上下文缩水的深度排坑实录。'
 category: tech
-tags: ['CLIProxyAPI', 'Gemini', 'Pi', 'Antigravity', '运维', 'LLM']
+tags: ['AI', '运维']
 draft: false
 ---
 

@@ -3,7 +3,7 @@ title: 'obsidian远程同步设置'
 date: 2026-07-26
 summary: '使用 remotely-save 插件结合 Cloudflare R2 对象存储免费同步 Obsidian 笔记。'
 category: daily
-tags: ['Obsidian', 'Cloudflare R2', '同步']
+tags: ['笔记']
 image: /static/images/obsidian-icon.png
 draft: false
 ---

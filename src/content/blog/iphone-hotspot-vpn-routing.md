@@ -3,7 +3,7 @@ title: '从机场节点全部 Timeout 到 iOS VPN 路由：一次 iPhone 热点�
 date: 2026-08-15
 summary: 'Windows 连接 iPhone 个人热点后，机场节点全部 Timeout，但部分网站和 IPv6 仍然正常。一次从 DNS、IPv4/IPv6 到 Shadowrocket VPN 路由的真实排障，最终定位到遗留的 Include All Networks 设置。'
 category: tech
-tags: ['iPhone', 'Shadowrocket', 'VPN', 'IPv4', 'IPv6', '网络排障']
+tags: ['网络']
 image: /static/images/Shadowrocket.jpg
 draft: false
 ---

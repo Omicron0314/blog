@@ -3,7 +3,7 @@ title: '让安卓应用像原生窗口一样开在 Linux 桌面上：Waydroid �
 date: 2026-10-23
 summary: '记录把 Waydroid 从「一整个安卓桌面」调成「每个应用一个独立窗口」的完整流程：镜像选择、window HAL 校验、安装 APK 的正确姿势，以及为什么很多镜像根本开不出多窗口。'
 category: tech
-tags: ['Waydroid', 'Android', 'Linux', 'niri', '运维']
+tags: ['Linux']
 image: /static/images/waydroid-bubei.png
 draft: false
 ---
