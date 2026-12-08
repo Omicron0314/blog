@@ -1,7 +1,6 @@
 export const SITE = {
   title: '白令白 · Omicron0314',
   shortTitle: 'Omicron0314',
-  subtitle: '技术、文化与日常的个人随笔，保持打字机般的克制与秩序。',
   description: '白令白 (Omicron0314) 的极简个人博客，记录系统折腾、算法工程、历史地理与阅读笔记。',
   author: '白令白',
   handle: 'Omicron0314',
