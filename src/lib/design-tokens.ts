@@ -10,8 +10,6 @@ export const SITE = {
   github: 'https://github.com/Omicron0314',
   x: 'https://x.com/nagisakaoru0314',
   telegram: 'https://t.me/omicron0314',
-  rev: 'REV. 1984 / 2026',
-  revShort: '1984 / 2026',
 } as const;
 
 export const CATEGORIES = {

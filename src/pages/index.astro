@@ -1,6 +1,5 @@
 ---
 import Footer from '../components/Footer.astro';
-import TopStrip from '../components/TopStrip.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CATEGORIES, SITE } from '../lib/design-tokens';
 import {
@@ -13,9 +12,6 @@ import {
 } from '../lib/posts';
 
 const posts = await getPublishedPosts();
-const latestPost = posts[0];
-const totalCount = posts.length;
-const latestIndexLabel = `INDEX #${String(totalCount).padStart(3, '0')}`;
 
 const filterItems = [
   { key: 'all', code: '01', label: '全部' },
@@ -26,9 +22,7 @@ const filterItems = [
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description} canonicalPath="/">
-  <TopStrip />
-
-  <div class="max-w-5xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex-1 flex flex-col gap-gutter-xl md:gap-section">
+  <div class="max-w-5xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex-1 flex flex-col gap-gutter-md md:gap-gutter-lg">
     <!-- Masthead & Navigation -->
     <header class="flex flex-col gap-gutter-md md:gap-gutter-lg border-b border-outline-variant pb-gutter-md md:pb-gutter-lg">
       <div class="flex flex-col-reverse md:flex-row md:items-start md:justify-between gap-gutter-md md:gap-gutter-lg">
@@ -141,71 +135,9 @@ const filterItems = [
       </div>
     </header>
 
-    <main id="articles" class="flex flex-col gap-gutter-xl md:gap-section">
-      {/* Featured Latest Essay Hero Block */}
-      {
-        latestPost && (
-          <section aria-label="最新文章">
-            <article class="w-full rounded bg-surface-container-low p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-sm md:gap-gutter-md">
-              <header class="flex flex-col gap-gutter-xs">
-                <div class="flex items-center justify-between gap-gutter-sm md:gap-gutter-md">
-                  <p class="font-label text-label-md text-secondary tabular-nums">
-                    LATEST · {formatDateFull(latestPost.data.date)} · {estimateReadingMinutes(latestPost.body ?? '')} min · {getCategoryLabel(latestPost.data.category)}
-                  </p>
-                  <svg
-                    class="w-4 h-4 text-accent shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"></path>
-                  </svg>
-                </div>
-
-                <h2 class="font-headline text-headline-md md:text-headline-lg text-on-surface text-balance">
-                  <a href={`/posts/${latestPost.id}/`} class="hover:text-primary transition-colors duration-state-change">
-                    {latestPost.data.title}
-                  </a>
-                </h2>
-              </header>
-
-              {latestPost.data.summary && (
-                <div>
-                  <p class="font-body text-body-md md:text-body-lg text-on-surface-variant max-w-prose text-pretty">
-                    {latestPost.data.summary}
-                  </p>
-                </div>
-              )}
-
-              <footer class="pt-gutter-xs flex items-center justify-between md:justify-start gap-gutter-sm md:gap-gutter-md">
-                <a
-                  href={`/posts/${latestPost.id}/`}
-                  class="keycap inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary border border-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <span>阅读全文</span>
-                </a>
-                <span class="hidden md:inline font-label text-label-md text-on-surface-variant tabular-nums">
-                  {latestIndexLabel}
-                </span>
-                <span class="md:hidden font-label text-label-md text-on-surface-variant tabular-nums">
-                  {estimateReadingMinutes(latestPost.body ?? '')} min
-                </span>
-              </footer>
-            </article>
-          </section>
-        )
-      }
-
+    <main id="articles" class="flex flex-col">
       <!-- Single-Column Archive Index -->
-      <section aria-label="全部文章" class="flex flex-col gap-gutter-md md:gap-gutter-lg">
-        <div class="flex items-baseline justify-between border-b border-outline-variant pb-gutter-xs md:pb-gutter-sm">
-          <h2 class="font-headline text-title-md md:text-headline-md text-on-surface">全部文章</h2>
-          <span id="article-count" class="font-label text-label-md text-on-surface-variant tabular-nums">
-            共 {totalCount} 篇
-          </span>
-        </div>
+      <section aria-label="文章列表" class="flex flex-col">
 
         <div class="flex flex-col">
           {
@@ -271,7 +203,6 @@ const filterItems = [
     (function () {
       const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-chip'));
       const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('.article-row'));
-      const countEl = document.getElementById('article-count');
       const emptyEl = document.getElementById('empty-filter-state');
 
       const activeClasses = ['bg-primary', 'text-on-primary', 'border-primary'];
@@ -301,9 +232,6 @@ const filterItems = [
             if (show) visibleCount += 1;
           });
 
-          if (countEl) {
-            countEl.textContent = `共 ${visibleCount} 篇`;
-          }
           if (emptyEl) {
             emptyEl.classList.toggle('hidden', visibleCount > 0);
           }
