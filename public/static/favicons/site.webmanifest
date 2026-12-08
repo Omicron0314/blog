@@ -1,6 +1,6 @@
 {
-  "name": "mizorewww",
-  "short_name": "mizorewww",
+  "name": "白令白 · Omicron0314",
+  "short_name": "Omicron0314",
   "icons": [
     {
       "src": "/static/favicons/android-chrome-96x96.png",
@@ -18,7 +18,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#FDF9F1",
+  "background_color": "#FDF9F1",
   "display": "standalone"
 }
