@@ -1,5 +1,6 @@
 ---
 import Footer from '../components/Footer.astro';
+import PersianStarIcon from '../components/PersianStarIcon.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CATEGORIES, SITE } from '../lib/design-tokens';
 import {
@@ -27,13 +28,7 @@ const filterItems = [
     <header class="flex flex-col gap-gutter-md md:gap-gutter-lg border-b border-outline-variant pb-gutter-md md:pb-gutter-lg">
       <div class="flex flex-col-reverse md:flex-row md:items-start md:justify-between gap-gutter-md md:gap-gutter-lg">
         <div class="flex items-center gap-gutter-sm md:gap-gutter-md">
-          <img
-            src="/static/images/avatar.png"
-            alt={SITE.title}
-            width="44"
-            height="44"
-            class="w-9 h-9 md:w-11 md:h-11 rounded-full border border-outline-variant object-cover shrink-0"
-          />
+          <PersianStarIcon class="w-7 h-7 md:w-9 md:h-9 text-primary shrink-0" strokeWidth="1.4" />
           <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
             {SITE.title}
           </h1>

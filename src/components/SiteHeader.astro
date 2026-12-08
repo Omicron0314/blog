@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../lib/design-tokens';
+import PersianStarIcon from './PersianStarIcon.astro';
 
 interface Props {
   active?: 'home' | 'tags' | 'about' | 'lab';
@@ -21,13 +22,7 @@ const navItems = [
       href="/"
       class="flex items-center gap-gutter-xs md:gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change"
     >
-      <img
-        src="/static/images/avatar.png"
-        alt=""
-        width="28"
-        height="28"
-        class="w-6 h-6 md:w-7 md:h-7 rounded-full border border-outline-variant object-cover shrink-0"
-      />
+      <PersianStarIcon class="w-4 h-4 md:w-5 md:h-5 text-primary shrink-0" strokeWidth="1.4" />
       <span class="hidden md:inline font-title text-title-md text-on-surface">{SITE.title}</span>
       <span class="md:hidden font-label text-label-lg text-on-surface">{SITE.shortTitle}</span>
     </a>
